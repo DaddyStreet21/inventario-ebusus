@@ -1830,8 +1830,8 @@ class WarehouseApp {
             this.categories.forEach(c => { html += item(c.css, '#e2e8f0', esc(c.key)); });
             html += item('#64748b', '#cbd5e1', 'Sin categoría');
         } else {
-            html += item('#3b82f6', '#93c5fd', 'Ocupado (Pos 1 - Frontal)');
-            html += item('#f97316', '#fdba74', 'Ocupado (Pos 2 - Fondo)');
+            html += item('#3b82f6', '#93c5fd', 'Ocupado · Posición 1');
+            html += item('#f97316', '#fdba74', 'Ocupado · Posición 2');
         }
         el.innerHTML = html;
     }
@@ -1908,8 +1908,9 @@ class WarehouseApp {
         const key = `${rk.tipo}-${rk.pos_modulo}`;
         if (!this.sharedAssets.geos[key]) {
             const t = this.rackType(rk);
-            const w = (t.moduleW - 0.14) * 0.88;
-            const d = (t.depth / rk.pos_modulo - 0.08) * 0.86;
+            // Posiciones 1 y 2 van lado a lado dentro del módulo (a lo largo del rack); cada carga ocupa todo el fondo
+            const d = (t.depth - 0.1) * 0.88;
+            const w = (t.moduleW / rk.pos_modulo - 0.1) * 0.88;
             this.sharedAssets.geos[key] = {
                 cargo: new THREE.BoxGeometry(d, t.cargoH, w),
                 pad: new THREE.BoxGeometry(d * 0.95, 0.04, w * 0.95),
@@ -2063,15 +2064,15 @@ class WarehouseApp {
 
             const geos = this.geosFor(rk);
             for (let mm = 1; mm <= rk.modulos; mm++) {
-                const spaceZ = frontZ + (mm - 0.5) * t.moduleW;
+                const moduleStartZ = frontZ + (mm - 1) * t.moduleW;
                 for (let n = 1; n <= rk.niveles; n++) {
                     const floorY = 0.25 + (n - 1) * t.floorH;
                     for (let p = 1; p <= rk.pos_modulo; p++) {
                         const id = `R${rk.numero}M${mm}N${n}P${p}`;
-                        const xOffset = -t.depth / 2 + t.depth * (p - 0.5) / rk.pos_modulo;
+                        const posZ = moduleStartZ + t.moduleW * (p - 0.5) / rk.pos_modulo;
                         const mesh = new THREE.Mesh(geos.cargo, this.sharedAssets.materials.freePad);
                         mesh.userData = { isRackElement: true, positionId: id, baseY: floorY, geos };
-                        mesh.position.set(rackX + xOffset, floorY, spaceZ);
+                        mesh.position.set(rackX, floorY, posZ);
                         this.scene.add(mesh);
                         this.palletMeshes.set(id, mesh);
                     }
