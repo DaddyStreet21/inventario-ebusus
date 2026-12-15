@@ -225,6 +225,9 @@
                 <button data-perm="catalog.manage" onclick="app.openCatalog()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition" title="Maestro de artículos">
                     <i class="fa-solid fa-box-open text-rose-500"></i><span class="hidden 2xl:inline">Artículos</span>
                 </button>
+                <button data-perm="catalog.manage" onclick="app.openCategories()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition" title="Categorías y subcategorías">
+                    <i class="fa-solid fa-sitemap text-rose-500"></i><span class="hidden 2xl:inline">Categorías</span>
+                </button>
                 <button data-perm="users.manage" onclick="app.openUsers()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition" title="Usuarios y jerarquías">
                     <i class="fa-solid fa-users-gear text-rose-500"></i><span class="hidden 2xl:inline">Usuarios</span>
                 </button>
@@ -392,13 +395,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Categoría</label>
-                        <select id="filter-category" onchange="app.applyFilters()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-medium outline-none">
-                            <option value="all">Todas</option>
-                            <option value="MATERIA PRIMA">Materia Prima</option>
-                            <option value="AGRONUTRICIÓN">Agronutrición</option>
-                            <option value="EBUSUS">Ebusus</option>
-                            <option value="__none__">Sin categoría</option>
-                        </select>
+                        <select id="filter-category" onchange="app.onFilterCategoryChange()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-medium outline-none"><option value="all">Todas</option></select>
                     </div>
                     <div>
                         <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Colorear 3D por</label>
@@ -407,6 +404,10 @@
                             <option value="position">Posición (P1/P2)</option>
                         </select>
                     </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Subcategoría</label>
+                    <select id="filter-subcategory" onchange="app.applyFilters()" disabled class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-medium outline-none disabled:opacity-50"><option value="all">— Elige una categoría —</option></select>
                 </div>
             </div>
 
@@ -674,52 +675,45 @@
                     </div>
                 </section>
 
-                <!-- Estructura -->
+                <!-- Racks -->
                 <section>
-                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Estructura física</h4>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        <div>
-                            <label class="lbl">Racks (1–30)</label>
-                            <div class="flex items-center gap-1">
-                                <button onclick="app.stepCfg('cfg-racks',-1)" class="w-8 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs"><i class="fa-solid fa-minus"></i></button>
-                                <input id="cfg-racks" type="number" min="1" max="30" class="inp text-center font-mono font-bold" oninput="app.previewStructure()">
-                                <button onclick="app.stepCfg('cfg-racks',1)" class="w-8 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs"><i class="fa-solid fa-plus"></i></button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="lbl">Módulos por rack (1–20)</label>
-                            <div class="flex items-center gap-1">
-                                <button onclick="app.stepCfg('cfg-spaces',-1)" class="w-8 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs"><i class="fa-solid fa-minus"></i></button>
-                                <input id="cfg-spaces" type="number" min="1" max="20" class="inp text-center font-mono font-bold" oninput="app.previewStructure()">
-                                <button onclick="app.stepCfg('cfg-spaces',1)" class="w-8 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs"><i class="fa-solid fa-plus"></i></button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="lbl">Niveles de altura (1–10)</label>
-                            <div class="flex items-center gap-1">
-                                <button onclick="app.stepCfg('cfg-floors',-1)" class="w-8 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs"><i class="fa-solid fa-minus"></i></button>
-                                <input id="cfg-floors" type="number" min="1" max="10" class="inp text-center font-mono font-bold" oninput="app.previewStructure()">
-                                <button onclick="app.stepCfg('cfg-floors',1)" class="w-8 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs"><i class="fa-solid fa-plus"></i></button>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="lbl">Posiciones por módulo</label>
-                            <select id="cfg-pps" class="inp font-mono font-bold" onchange="app.previewStructure()">
-                                <option value="1">1 (simple)</option>
-                                <option value="2">2 (doble fondo)</option>
-                            </select>
-                        </div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Racks del almacén (cada uno con su propia medida)</h4>
+                        <span id="racks-cfg-summary" class="text-[11px] text-slate-500"></span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 mt-3">
-                        <span class="text-[11px] text-slate-500 mr-1">Atajos de racks:</span>
-                        <button onclick="app.presetRacks(2)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">2</button>
-                        <button onclick="app.presetRacks(3)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">3</button>
-                        <button onclick="app.presetRacks(5)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">5</button>
-                        <button onclick="app.presetRacks(10)" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">10</button>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-500 uppercase text-[10px]">
+                                <tr>
+                                    <th class="p-2">Rack</th><th class="p-2">Nombre</th><th class="p-2">Tipo</th>
+                                    <th class="p-2 text-center">Módulos</th><th class="p-2 text-center">Pisos</th><th class="p-2 text-center">Pos/mód</th>
+                                    <th class="p-2 text-center">Capacidad</th><th class="p-2 text-center">Con stock</th><th class="p-2 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="racks-cfg-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
                     </div>
-                    <div id="cfg-preview" class="mt-3 text-xs rounded-xl px-3 py-2.5 bg-slate-100 dark:bg-slate-800/70"></div>
-                    <div class="flex justify-end mt-3">
-                        <button onclick="app.applyStructure()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white shadow"><i class="fa-solid fa-check mr-1"></i> Aplicar estructura</button>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Cambia los valores de una fila y pulsa <i class="fa-solid fa-check text-brand-600"></i> para guardarla. Si un rack tiene stock en posiciones que dejarían de existir, el cambio se bloquea.</p>
+
+                    <div class="mt-3 rounded-xl border border-dashed border-brand-500/50 p-3 bg-brand-500/[0.04]">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400 mb-2"><i class="fa-solid fa-plus mr-1"></i> Agregar rack</div>
+                        <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+                            <div class="md:col-span-3"><label class="lbl">Nombre</label><input id="nr-nombre" maxlength="40" class="inp" placeholder="Ej: Etiquetas e impresión"></div>
+                            <div class="md:col-span-3"><label class="lbl">Tipo</label>
+                                <select id="nr-tipo" class="inp" onchange="app.onNewRackTypeChange()">
+                                    <option value="pallet">Rack de pallets</option>
+                                    <option value="estanteria">Estantería pequeña</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-1"><label class="lbl">Módulos</label><input id="nr-mod" type="number" min="1" max="20" class="inp text-center font-mono font-bold" oninput="app.updateNewRackCap()"></div>
+                            <div class="md:col-span-1"><label class="lbl">Pisos</label><input id="nr-niv" type="number" min="1" max="12" class="inp text-center font-mono font-bold" oninput="app.updateNewRackCap()"></div>
+                            <div class="md:col-span-1"><label class="lbl">Pos/mód</label><select id="nr-pos" class="inp font-mono font-bold" onchange="app.updateNewRackCap()"><option value="1">1</option><option value="2">2</option></select></div>
+                            <div class="md:col-span-3 flex items-center gap-2">
+                                <span id="nr-cap" class="text-[11px] font-mono text-slate-500 whitespace-nowrap"></span>
+                                <button onclick="app.addRack()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white"><i class="fa-solid fa-plus mr-1"></i> Agregar</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-2"><strong>Estantería pequeña:</strong> se dibuja más baja y angosta, con repisas y vigas celestes. Ideal para etiquetas, ribbon, tintas y material de impresión.</p>
                     </div>
                 </section>
 
@@ -755,8 +749,9 @@
             <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
                 <div>
                     <h3 class="font-bold text-lg text-slate-900 dark:text-white"><i class="fa-solid fa-box-open text-rose-500 mr-2"></i>Maestro de Artículos</h3>
-                    <p class="text-xs text-slate-500 mt-1">Cada artículo tiene SKU único, categoría y unidad de medida. Los operadores solo pueden ingresar artículos registrados aquí.</p>
+                    <p class="text-xs text-slate-500 mt-1">Cada artículo tiene SKU único, categoría, subcategoría y unidad de medida. Los operadores solo pueden ingresar artículos registrados aquí.</p>
                 </div>
+                <button onclick="app.closeCatalog(); app.openCategories()" class="ml-auto mr-3 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"><i class="fa-solid fa-sitemap mr-1 text-rose-500"></i> Categorías y subcategorías</button>
                 <button onclick="app.closeCatalog()" class="text-slate-400 hover:text-rose-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
@@ -766,26 +761,25 @@
                     <label class="lbl">SKU *</label>
                     <input id="cat-sku" required class="inp font-mono font-bold uppercase" placeholder="Ej: FER-UREA-50">
                 </div>
-                <div class="md:col-span-4">
+                <div class="md:col-span-3">
                     <label class="lbl">Descripción *</label>
                     <input id="cat-desc" required class="inp" placeholder="Ej: Urea agrícola saco 50 kg">
                 </div>
                 <div class="md:col-span-2">
                     <label class="lbl">Categoría *</label>
-                    <select id="cat-cat" required class="inp font-semibold">
-                        <option value="">—</option>
-                        <option value="MATERIA PRIMA">MATERIA PRIMA</option>
-                        <option value="AGRONUTRICIÓN">AGRONUTRICIÓN</option>
-                        <option value="EBUSUS">EBUSUS</option>
-                    </select>
+                    <select id="cat-cat" required class="inp font-semibold" onchange="app.onCatalogCategoryChange()"></select>
                 </div>
                 <div class="md:col-span-2">
-                    <label class="lbl">Unidad *</label>
-                    <select id="cat-um" required class="inp font-mono font-bold">
-                        <option value="UNI">UNI — Unidades</option>
-                        <option value="Kg">Kg — Kilogramos</option>
-                        <option value="Lt">Lt — Litros</option>
-                        <option value="Gr">Gr — Gramos</option>
+                    <label class="lbl">Subcategoría</label>
+                    <select id="cat-sub" class="inp disabled:opacity-50"></select>
+                </div>
+                <div class="md:col-span-1">
+                    <label class="lbl">U.M. *</label>
+                    <select id="cat-um" required class="inp font-mono font-bold !px-2" title="Unidad de medida">
+                        <option value="UNI">UNI</option>
+                        <option value="Kg">Kg</option>
+                        <option value="Lt">Lt</option>
+                        <option value="Gr">Gr</option>
                     </select>
                 </div>
                 <div class="md:col-span-2 flex gap-1.5 col-span-2">
@@ -802,12 +796,74 @@
                 <table class="w-full text-left text-xs">
                     <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-500 uppercase text-[11px]">
                         <tr>
-                            <th class="p-2.5">SKU</th><th class="p-2.5">Descripción</th><th class="p-2.5">Categoría</th><th class="p-2.5">U.M.</th>
+                            <th class="p-2.5">SKU</th><th class="p-2.5">Descripción</th><th class="p-2.5">Categoría</th><th class="p-2.5">Subcategoría</th><th class="p-2.5">U.M.</th>
                             <th class="p-2.5 text-right">Pallets</th><th class="p-2.5 text-right">Stock</th><th class="p-2.5 text-center">Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="catalog-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CATEGORÍAS Y SUBCATEGORÍAS (Admin)                             -->
+    <!-- ===================================================================== -->
+    <div id="categories-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center gap-3">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white"><i class="fa-solid fa-sitemap text-rose-500 mr-2"></i>Categorías y Subcategorías</h3>
+                    <p class="text-xs text-slate-500 mt-1">Cada subcategoría pertenece a una sola categoría. Si cambias un nombre, se actualiza en todos los artículos y en el stock. No se puede eliminar lo que está en uso.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="app.closeCategories(); app.openCatalog()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"><i class="fa-solid fa-box-open mr-1 text-rose-500"></i> Ir a Artículos</button>
+                    <button onclick="app.closeCategories()" class="text-slate-400 hover:text-rose-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto grid md:grid-cols-2 gap-0 md:divide-x divide-slate-200 dark:divide-slate-800">
+                <!-- Categorías -->
+                <section class="p-4 space-y-3">
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1 · Categorías</h4>
+                    <form onsubmit="app.saveCategory(event)" class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/70 dark:bg-slate-800/30 space-y-2">
+                        <input type="hidden" id="catf-editing">
+                        <div>
+                            <label class="lbl">Nombre *</label>
+                            <input id="catf-name" required maxlength="40" class="inp uppercase font-semibold" placeholder="Ej: REPUESTOS">
+                        </div>
+                        <div class="grid grid-cols-[auto_1fr_auto] gap-2 items-end">
+                            <div>
+                                <label class="lbl">Color</label>
+                                <input id="catf-color" type="color" value="#88c342" oninput="app.previewCategoryIcon()" class="h-9 w-14 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="lbl">Ícono</label>
+                                <select id="catf-icon" class="inp" onchange="app.previewCategoryIcon()"></select>
+                            </div>
+                            <div id="catf-preview" class="w-9 h-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-base"></div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" id="catf-submit" class="flex-1 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white">Crear categoría</button>
+                            <button type="button" id="catf-cancel" onclick="app.resetCategoryForm()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-700">Cancelar</button>
+                        </div>
+                    </form>
+                    <div id="cat-admin-list" class="space-y-1.5"></div>
+                </section>
+                <!-- Subcategorías -->
+                <section class="p-4 space-y-3">
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2 · Subcategorías de la categoría seleccionada</h4>
+                    <div id="sub-panel-empty" class="p-6 text-center text-xs text-slate-400 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">Selecciona o crea una categoría a la izquierda.</div>
+                    <div id="sub-panel" class="hidden space-y-3">
+                        <div id="sub-panel-title" class="text-sm font-extrabold text-slate-800 dark:text-slate-100"></div>
+                        <form onsubmit="app.saveSubcategory(event)" class="flex gap-2">
+                            <input type="hidden" id="subf-editing">
+                            <input id="subf-name" required maxlength="60" class="inp" placeholder="Ej: Fertilizantes foliares">
+                            <button type="submit" id="subf-submit" class="px-4 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white shrink-0">Agregar</button>
+                            <button type="button" id="subf-cancel" onclick="app.resetSubForm()" class="hidden px-3 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-700 shrink-0">Cancelar</button>
+                        </form>
+                        <div id="sub-admin-list" class="space-y-1.5"></div>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -1096,6 +1152,9 @@ function traducirError(err) {
     if (/Failed to fetch|NetworkError/i.test(m)) return 'Sin conexión con el servidor. Revisa tu internet.';
     if (/row-level security/i.test(m)) return 'Tu perfil no tiene permiso para esta acción.';
     if (/violates foreign key/i.test(m)) return 'El registro está siendo usado en otra tabla.';
+    if (/categorias_nombre_uq/.test(m)) return 'Ya existe una categoría con ese nombre.';
+    if (/subcategorias_nombre_uq/.test(m)) return 'Esa subcategoría ya existe en esta categoría.';
+    if (/articulos_subcategoria_fk/.test(m)) return 'La subcategoría no pertenece a la categoría elegida.';
     if (/duplicate key/i.test(m)) return 'Ya existe un registro con ese código.';
     return m || 'Ocurrió un error inesperado.';
 }
@@ -1361,7 +1420,14 @@ class WarehouseApp {
         this.positionsPerSpace = 2;
         this.warehouseName = '';
 
-        this.metrics = { rackWidth: 1.6, rackDepth: 1.3, floorHeight: 1.25, rackSpacing: 2.8 };
+        this.racks = [];   // cada rack con su propia medida (tabla racks)
+        this.rackLayout = {};
+        // Medidas 3D por tipo de rack
+        this.rackTypes = {
+            pallet:     { label: 'Rack de pallets',    short: 'Pallets',    icon: 'fa-pallet',      moduleW: 1.6,  depth: 1.3,  floorH: 1.25, cargoH: 0.72, beam: 0xf59e0b },
+            estanteria: { label: 'Estantería pequeña', short: 'Estantería', icon: 'fa-table-cells', moduleW: 0.95, depth: 0.6,  floorH: 0.5,  cargoH: 0.3,  beam: 0x38bdf8 }
+        };
+        this.aisle = 1.6;
 
         this.inventory = new Map();
         this.catalog = new Map();
@@ -1381,14 +1447,7 @@ class WarehouseApp {
         this.currentCompareDiffs = [];
         this.compareFilter = 'all';
 
-        this.categories = [
-            { key: 'MATERIA PRIMA', hex: 0xf59e0b, css: '#f59e0b', icon: 'fa-boxes-stacked',
-              badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30', bar: 'bg-amber-500' },
-            { key: 'AGRONUTRICIÓN', hex: 0x8b5cf6, css: '#8b5cf6', icon: 'fa-seedling',
-              badge: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/30', bar: 'bg-violet-500' },
-            { key: 'EBUSUS', hex: 0x2563eb, css: '#2563eb', icon: 'fa-building',
-              badge: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30', bar: 'bg-blue-600' }
-        ];
+        this.categories = [];   // se cargan desde la base de datos (tabla categorias)
         this.units = [
             { key: 'UNI', name: 'Unidades' }, { key: 'Kg', name: 'Kilogramos' },
             { key: 'Lt', name: 'Litros' }, { key: 'Gr', name: 'Gramos' }
@@ -1418,6 +1477,7 @@ class WarehouseApp {
         this.initThreeJS();
         this.initEvents();
         this.updateFloorFilter();
+        this.updateCategoryFilters();
         this.refreshCatalogDatalist();
         this.updateUI();
         this.renderLegend();
@@ -1449,28 +1509,47 @@ class WarehouseApp {
         return {
             id_posicion: row.id_posicion, rack: row.rack, espacio: row.modulo, piso: row.nivel, posicion: row.posicion,
             estado: 'occupied', sku: row.sku, descripcion: row.descripcion || '', categoria: row.categoria || '',
+            subcategoria: row.subcategoria || '',
             unidad: row.unidad || 'UNI', cantidad: Number(row.cantidad) || 0, lote: row.lote || '',
             fecha_ingreso: row.fecha_ingreso || '', actualizado_por: row.actualizado_por || ''
         };
     }
 
-    structureKey() { return `${this.numRacks}-${this.spaces}-${this.floors}-${this.positionsPerSpace}`; }
+    structureKey() { return JSON.stringify(this.racks.map(r => [r.numero, r.tipo, r.modulos, r.niveles, r.pos_modulo, r.nombre])); }
+
+    getRack(n) { return this.racks.find(r => r.numero === Number(n)) || null; }
+    rackType(rk) { return this.rackTypes[rk?.tipo] || this.rackTypes.pallet; }
+    rackCapacity(rk) { return rk.modulos * rk.niveles * rk.pos_modulo; }
+    rackLabel(n) {
+        const rk = this.getRack(n);
+        return rk && rk.nombre ? `Rack ${n} · ${rk.nombre}` : `Rack ${n}`;
+    }
 
     async loadAll() {
-        const [cfgRes, arts, stock] = await Promise.all([
+        const [cfgRes, arts, stock, cats, subs, racks] = await Promise.all([
             this.sb.from('config').select('*').eq('id', 1).maybeSingle(),
             this.fetchAll('articulos', '*', 'sku'),
-            this.fetchAll('stock', '*', 'id_posicion')
+            this.fetchAll('stock', '*', 'id_posicion'),
+            this.fetchAll('categorias', '*', 'orden'),
+            this.fetchAll('subcategorias', '*', 'nombre'),
+            this.fetchAll('racks', '*', 'numero')
         ]);
+        this.categories = cats
+            .sort((x, y) => (x.orden - y.orden) || String(x.nombre).localeCompare(String(y.nombre)))
+            .map(c => ({
+                id: c.id, key: c.nombre, css: c.color, hex: parseInt(String(c.color).slice(1), 16) || 0x64748b,
+                icon: c.icono, orden: c.orden,
+                subs: subs.filter(x => x.categoria_id === c.id).map(x => ({ id: x.id, nombre: x.nombre }))
+            }));
         if (cfgRes.error) throw cfgRes.error;
         const cfg = cfgRes.data;
-        if (cfg) {
-            this.numRacks = cfg.num_racks;
-            this.spaces = cfg.modulos;
-            this.floors = cfg.niveles;
-            this.positionsPerSpace = cfg.pos_modulo;
-            this.warehouseName = cfg.nombre_almacen || '';
-        }
+        if (cfg) this.warehouseName = cfg.nombre_almacen || '';
+        this.racks = racks.length ? racks : (cfg ? Array.from({ length: cfg.num_racks }, (_, i) => ({
+            numero: i + 1, nombre: '', tipo: 'pallet', modulos: cfg.modulos, niveles: cfg.niveles, pos_modulo: cfg.pos_modulo })) : []);
+        this.numRacks = this.racks.length;
+        this.floors = Math.max(1, ...this.racks.map(r => r.niveles));
+        this.spaces = Math.max(1, ...this.racks.map(r => r.modulos));
+        this.positionsPerSpace = Math.max(1, ...this.racks.map(r => r.pos_modulo));
         this.inventory = new Map();
         this.syncInventoryStructure();
         stock.forEach(row => { if (this.inventory.has(row.id_posicion)) this.inventory.set(row.id_posicion, this.rowToItem(row)); });
@@ -1488,6 +1567,9 @@ class WarehouseApp {
             return this.showToast('Error al actualizar datos: ' + traducirError(e), 'error');
         }
         if (!this.scene) return;
+        this.refreshCategoryMaterials();
+        this.updateCategoryFilters();
+        this.renderLegend();
         if (before !== this.structureKey()) {
             this.buildScene();
             this.updateFloorFilter();
@@ -1497,7 +1579,8 @@ class WarehouseApp {
         this.refreshCatalogDatalist();
         this.updateUI();
         this.updateWarehouseNameUI();
-        if (!document.getElementById('catalog-modal').classList.contains('hidden')) this.renderCatalog();
+        if (!document.getElementById('catalog-modal').classList.contains('hidden')) { this.fillCatalogCategoryOptions(true); this.renderCatalog(); }
+        if (!document.getElementById('categories-modal').classList.contains('hidden')) this.renderCategoriesAdmin();
     }
 
     scheduleReload() {
@@ -1508,7 +1591,7 @@ class WarehouseApp {
     subscribeRealtime() {
         try {
             const ch = this.sb.channel('ebusus-almacen');
-            ['stock', 'articulos', 'config'].forEach(t => {
+            ['stock', 'articulos', 'config', 'categorias', 'subcategorias', 'racks'].forEach(t => {
                 ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => this.scheduleReload());
             });
             ch.subscribe((status) => {
@@ -1630,13 +1713,57 @@ class WarehouseApp {
         return String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase();
     }
 
+    /** Devuelve el nombre oficial de la categoría si existe (sin importar tildes/mayúsculas), o '' */
     normalizeCategory(value) {
-        const v = this.normText(value);
+        const v = this.normText(value).replace(/\s+/g, ' ');
         if (!v) return '';
-        if (v === 'MP' || v.includes('MATERIA')) return 'MATERIA PRIMA';
-        if (v.includes('AGRO')) return 'AGRONUTRICIÓN';
-        if (v.includes('EBUSUS')) return 'EBUSUS';
-        return '';
+        const c = this.categories.find(x => this.normText(x.key).replace(/\s+/g, ' ') === v);
+        return c ? c.key : '';
+    }
+
+    getCategoryById(id) { return this.categories.find(c => c.id === Number(id)) || null; }
+
+    refreshCategoryMaterials() {
+        if (!this.sharedAssets.materials) return;
+        const old = this.sharedAssets.categoryMaterials || {};
+        Object.values(old).forEach(mat => mat.dispose());
+        this.sharedAssets.categoryMaterials = {};
+        this.categories.forEach(c => {
+            this.sharedAssets.categoryMaterials[c.key] = new THREE.MeshStandardMaterial({ color: c.hex, roughness: 0.35, metalness: 0.15 });
+        });
+    }
+
+    /** Rellena los filtros de categoría y subcategoría conservando la selección */
+    updateCategoryFilters() {
+        const sel = document.getElementById('filter-category');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="all">Todas</option>' +
+            this.categories.map(c => `<option value="${esc(c.key)}">${esc(c.key)}</option>`).join('') +
+            '<option value="__none__">Sin categoría</option>';
+        sel.value = (prev === 'all' || prev === '__none__' || this.getCategory(prev)) ? prev : 'all';
+        this.updateSubcategoryFilter();
+    }
+
+    updateSubcategoryFilter() {
+        const cat = this.getCategory(document.getElementById('filter-category').value);
+        const sub = document.getElementById('filter-subcategory');
+        const prev = sub.value;
+        if (!cat) {
+            sub.innerHTML = '<option value="all">— Elige una categoría —</option>';
+            sub.disabled = true;
+            sub.value = 'all';
+            return;
+        }
+        sub.disabled = false;
+        sub.innerHTML = '<option value="all">Todas</option>' +
+            cat.subs.map(x => `<option value="${esc(x.nombre)}">${esc(x.nombre)}</option>`).join('') +
+            '<option value="__none__">Sin subcategoría</option>';
+        sub.value = (prev === '__none__' || cat.subs.some(x => x.nombre === prev)) ? prev : 'all';
+    }
+
+    onFilterCategoryChange() {
+        this.updateSubcategoryFilter();
+        this.applyFilters();
     }
 
     normalizeUnit(value) {
@@ -1663,28 +1790,33 @@ class WarehouseApp {
 
     getCategory(key) { return this.categories.find(c => c.key === key) || null; }
 
-    categoryBadge(key) {
+    categoryBadge(key, sub = '') {
         const cat = this.getCategory(key);
-        if (!cat) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-500/10 text-slate-400 border border-slate-500/20">Sin categoría</span>`;
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap inline-flex items-center gap-1 ${cat.badge}"><i class="fa-solid ${cat.icon}"></i>${cat.key}</span>`;
+        const subHtml = sub ? `<span class="ml-1 text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">› ${esc(sub)}</span>` : '';
+        if (!cat) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-500/10 text-slate-400 border border-slate-500/20">${key ? esc(key) : 'Sin categoría'}</span>`;
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap inline-flex items-center gap-1" style="background:${cat.css}26;color:${cat.css};border:1px solid ${cat.css}55"><i class="fa-solid ${esc(cat.icon)}"></i>${esc(cat.key)}</span>${subHtml}`;
     }
 
     matchesSearch(data) {
         if (!this.searchQuery) return true;
         const q = this.normText(this.searchQuery);
-        return [data.id_posicion, data.sku, data.descripcion, data.lote, data.categoria].some(v => this.normText(v).includes(q));
+        return [data.id_posicion, data.sku, data.descripcion, data.lote, data.categoria, data.subcategoria].some(v => this.normText(v).includes(q));
     }
 
-    matchesCategoryFilter(data, catFilter) {
+    matchesCategoryFilter(data, catFilter, subFilter = 'all') {
         if (catFilter === 'all') return true;
         if (data.estado !== 'occupied') return false;
-        if (catFilter === '__none__') return !data.categoria;
-        return data.categoria === catFilter;
+        if (catFilter === '__none__') return !this.getCategory(data.categoria);
+        if (data.categoria !== catFilter) return false;
+        if (subFilter === 'all') return true;
+        if (subFilter === '__none__') return !data.subcategoria;
+        return data.subcategoria === subFilter;
     }
 
     filterByCategory(key) {
         const sel = document.getElementById('filter-category');
         sel.value = (sel.value === key) ? 'all' : key;
+        this.updateSubcategoryFilter();
         this.applyFilters();
     }
 
@@ -1695,7 +1827,7 @@ class WarehouseApp {
         const item = (bg, border, text) => `<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-md inline-block shadow-sm" style="background:${bg};border:1px solid ${border}"></span><span class="text-slate-300 font-medium">${text}</span></div>`;
         let html = item('rgba(16,185,129,0.8)', '#6ee7b7', 'Ubicación Libre');
         if (this.colorMode === 'category') {
-            this.categories.forEach(c => { html += item(c.css, '#e2e8f0', c.key); });
+            this.categories.forEach(c => { html += item(c.css, '#e2e8f0', esc(c.key)); });
             html += item('#64748b', '#cbd5e1', 'Sin categoría');
         } else {
             html += item('#3b82f6', '#93c5fd', 'Ocupado (Pos 1 - Frontal)');
@@ -1707,6 +1839,7 @@ class WarehouseApp {
     emptyItemFields(item) {
         item.estado = 'free';
         item.categoria = '';
+        item.subcategoria = '';
         item.sku = '';
         item.descripcion = '';
         item.cantidad = 0;
@@ -1718,14 +1851,15 @@ class WarehouseApp {
     // =========================================================================
     // 1. PERSISTENCIA: CONFIGURACIÓN, INVENTARIO, HISTORIAL Y KARDEX
     // =========================================================================
-    capacity() { return this.numRacks * this.spaces * this.floors * this.positionsPerSpace; }
+    capacity() { return this.racks.reduce((acc, r) => acc + this.rackCapacity(r), 0); }
 
     syncInventoryStructure() {
         const validIds = new Set();
-        for (let r = 1; r <= this.numRacks; r++) {
-            for (let m = 1; m <= this.spaces; m++) {
-                for (let n = 1; n <= this.floors; n++) {
-                    for (let p = 1; p <= this.positionsPerSpace; p++) {
+        for (const rk of this.racks) {
+            const r = rk.numero;
+            for (let m = 1; m <= rk.modulos; m++) {
+                for (let n = 1; n <= rk.niveles; n++) {
+                    for (let p = 1; p <= rk.pos_modulo; p++) {
                         const id = `R${r}M${m}N${n}P${p}`;
                         validIds.add(id);
                         if (!this.inventory.has(id)) {
@@ -1746,7 +1880,7 @@ class WarehouseApp {
     refreshCatalogDatalist() {
         const dl = document.getElementById('catalog-list');
         const arts = Array.from(this.catalog.values()).sort((a, b) => a.sku.localeCompare(b.sku));
-        dl.innerHTML = arts.map(a => `<option value="${esc(a.sku)}">${esc(a.descripcion)} · ${esc(a.categoria || 'Sin categoría')} · ${esc(a.unidad)}</option>`).join('');
+        dl.innerHTML = arts.map(a => `<option value="${esc(a.sku)}">${esc(a.descripcion)} · ${esc(a.categoria || 'Sin categoría')}${a.subcategoria ? ' › ' + esc(a.subcategoria) : ''} · ${esc(a.unidad)}</option>`).join('');
     }
 
     findArticle(value) {
@@ -1765,12 +1899,24 @@ class WarehouseApp {
     // 2. MOTOR 3D (THREE.JS)
     // =========================================================================
     buildGeometries() {
-        const { rackWidth, rackDepth } = this.metrics;
-        const palletWidth = (rackWidth - 0.22) * 0.88;
-        const palletDepth = (rackDepth / this.positionsPerSpace - 0.1) * 0.86;
-        ['cargoGeo', 'freePadGeo'].forEach(k => { if (this.sharedAssets[k]) this.sharedAssets[k].dispose(); });
-        this.sharedAssets.cargoGeo = new THREE.BoxGeometry(palletWidth, 0.72, palletDepth);
-        this.sharedAssets.freePadGeo = new THREE.BoxGeometry(palletWidth * 0.95, 0.06, palletDepth * 0.95);
+        Object.values(this.sharedAssets.geos || {}).forEach(g => { g.cargo.dispose(); g.pad.dispose(); });
+        this.sharedAssets.geos = {};
+    }
+
+    /** Geometrías de carga según tipo de rack y posiciones por módulo (se crean una vez y se reutilizan) */
+    geosFor(rk) {
+        const key = `${rk.tipo}-${rk.pos_modulo}`;
+        if (!this.sharedAssets.geos[key]) {
+            const t = this.rackType(rk);
+            const w = (t.moduleW - 0.14) * 0.88;
+            const d = (t.depth / rk.pos_modulo - 0.08) * 0.86;
+            this.sharedAssets.geos[key] = {
+                cargo: new THREE.BoxGeometry(d, t.cargoH, w),
+                pad: new THREE.BoxGeometry(d * 0.95, 0.04, w * 0.95),
+                cargoH: t.cargoH
+            };
+        }
+        return this.sharedAssets.geos[key];
     }
 
     initSharedAssets() {
@@ -1778,6 +1924,8 @@ class WarehouseApp {
         this.sharedAssets.materials = {
             metalPost: M({ color: 0x334155, metalness: 0.75, roughness: 0.35 }),
             beamOrange: M({ color: 0xf59e0b, metalness: 0.4, roughness: 0.4 }),
+            beamShelf: M({ color: 0x38bdf8, metalness: 0.4, roughness: 0.4 }),
+            shelfBoard: M({ color: 0x94a3b8, metalness: 0.2, roughness: 0.6, transparent: true, opacity: 0.35 }),
             freePad: M({ color: 0x10b981, transparent: true, opacity: 0.38, roughness: 0.4 }),
             freeBox: M({ color: 0x10b981, transparent: true, opacity: 0.65, roughness: 0.4 }),
             occupiedPos1: M({ color: 0x3b82f6, roughness: 0.35, metalness: 0.15 }),
@@ -1786,10 +1934,7 @@ class WarehouseApp {
             dimmed: M({ color: 0x475569, transparent: true, opacity: 0.14, roughness: 0.8 }),
             highlightHover: M({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.2 })
         };
-        this.sharedAssets.categoryMaterials = {};
-        this.categories.forEach(c => {
-            this.sharedAssets.categoryMaterials[c.key] = M({ color: c.hex, roughness: 0.35, metalness: 0.15 });
-        });
+        this.refreshCategoryMaterials();
     }
 
     initThreeJS() {
@@ -1853,17 +1998,19 @@ class WarehouseApp {
         if (window.ResizeObserver) new ResizeObserver(onResize).observe(container);
     }
 
-    createRackLabelSprite(text, x, y, z) {
+    createRackLabelSprite(text, x, y, z, tipo = 'pallet') {
         const canvas = document.createElement('canvas');
         canvas.width = 256; canvas.height = 96;
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-        ctx.strokeStyle = '#88c342';
+        ctx.strokeStyle = tipo === 'estanteria' ? '#38bdf8' : '#88c342';
         ctx.lineWidth = 6;
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(8, 8, 240, 80, 20); else ctx.rect(8, 8, 240, 80);
         ctx.fill(); ctx.stroke();
-        ctx.font = 'bold 40px Inter, sans-serif';
+        let fs = 40;
+        ctx.font = `bold ${fs}px Inter, sans-serif`;
+        while (fs > 18 && ctx.measureText(text).width > 220) { fs -= 2; ctx.font = `bold ${fs}px Inter, sans-serif`; }
         ctx.fillStyle = '#f8fafc';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1888,56 +2035,86 @@ class WarehouseApp {
         this.hoveredMesh = null;
         this.buildGeometries();
 
-        const { rackWidth, rackDepth, floorHeight, rackSpacing } = this.metrics;
-        const startX = -((this.numRacks - 1) * rackSpacing) / 2;
-        const startZ = -((this.spaces * rackWidth) / 2) + (rackWidth / 2);
+        // Distribución: racks uno al lado del otro (eje X) con pasillo, alineados al mismo frente (eje Z)
+        const maxLen = Math.max(1, ...this.racks.map(rk => rk.modulos * this.rackType(rk).moduleW));
+        const frontZ = -maxLen / 2;
+        let cursor = 0;
+        const xs = this.racks.map(rk => {
+            const d = this.rackType(rk).depth;
+            const x = cursor + d / 2;
+            cursor += d + this.aisle;
+            return x;
+        });
+        const shift = (cursor - this.aisle) / 2;
+        this.rackLayout = {};
+        this.sceneExtent = { width: Math.max(1, cursor - this.aisle), length: maxLen, height: 1 };
 
-        for (let r = 1; r <= this.numRacks; r++) {
-            const rackX = startX + (r - 1) * rackSpacing;
-            this.createRackStructure(rackX, rackWidth, rackDepth, floorHeight);
-            this.scene.add(this.createRackLabelSprite(`RACK ${r}`, rackX, this.floors * floorHeight + 1.35, 0));
+        this.racks.forEach((rk, idx) => {
+            const t = this.rackType(rk);
+            const rackX = xs[idx] - shift;
+            const len = rk.modulos * t.moduleW;
+            const zc = frontZ + len / 2;
+            const height = rk.niveles * t.floorH + 0.35;
+            this.rackLayout[rk.numero] = { x: rackX, zc, len, height };
+            this.sceneExtent.height = Math.max(this.sceneExtent.height, height);
+            this.createRackStructure(rackX, zc, rk);
+            const label = rk.nombre ? `R${rk.numero} · ${rk.nombre}` : `RACK ${rk.numero}`;
+            this.scene.add(this.createRackLabelSprite(label, rackX, height + (rk.tipo === 'estanteria' ? 0.7 : 1.0), zc, rk.tipo));
 
-            for (let m = 1; m <= this.spaces; m++) {
-                const spaceZ = startZ + (m - 1) * rackWidth;
-                for (let n = 1; n <= this.floors; n++) {
-                    const floorY = 0.25 + (n - 1) * floorHeight;
-                    for (let p = 1; p <= this.positionsPerSpace; p++) {
-                        const id = `R${r}M${m}N${n}P${p}`;
-                        const zOffset = -rackDepth / 2 + rackDepth * (p - 0.5) / this.positionsPerSpace;
-                        const mesh = new THREE.Mesh(this.sharedAssets.cargoGeo, this.sharedAssets.materials.freePad);
-                        mesh.userData = { isRackElement: true, positionId: id, baseY: floorY };
-                        mesh.position.set(rackX, floorY, spaceZ + zOffset);
+            const geos = this.geosFor(rk);
+            for (let mm = 1; mm <= rk.modulos; mm++) {
+                const spaceZ = frontZ + (mm - 0.5) * t.moduleW;
+                for (let n = 1; n <= rk.niveles; n++) {
+                    const floorY = 0.25 + (n - 1) * t.floorH;
+                    for (let p = 1; p <= rk.pos_modulo; p++) {
+                        const id = `R${rk.numero}M${mm}N${n}P${p}`;
+                        const xOffset = -t.depth / 2 + t.depth * (p - 0.5) / rk.pos_modulo;
+                        const mesh = new THREE.Mesh(geos.cargo, this.sharedAssets.materials.freePad);
+                        mesh.userData = { isRackElement: true, positionId: id, baseY: floorY, geos };
+                        mesh.position.set(rackX + xOffset, floorY, spaceZ);
                         this.scene.add(mesh);
                         this.palletMeshes.set(id, mesh);
                     }
                 }
             }
-        }
+        });
         this.refreshAllPalletVisuals();
     }
 
-    createRackStructure(x, width, depth, floorHeight) {
+    createRackStructure(x, zc, rk) {
+        const t = this.rackType(rk);
         const group = new THREE.Group();
-        const totalHeight = this.floors * floorHeight + 0.35;
-        const totalLengthZ = this.spaces * width;
-        const postGeo = new THREE.BoxGeometry(0.09, totalHeight, 0.09);
-        const beamGeo = new THREE.BoxGeometry(0.06, 0.08, totalLengthZ);
-        group.userData = { isRackElement: true, ownGeometries: [postGeo, beamGeo] };
-        for (let m = 0; m <= this.spaces; m++) {
-            const zPos = -(totalLengthZ / 2) + m * width;
-            [-depth / 2, depth / 2].forEach(dx => {
-                const post = new THREE.Mesh(postGeo, this.sharedAssets.materials.metalPost);
-                post.position.set(x + dx, totalHeight / 2, zPos);
-                group.add(post);
+        const shelf = rk.tipo === 'estanteria';
+        const totalHeight = rk.niveles * t.floorH + 0.35;
+        const len = rk.modulos * t.moduleW;
+        const post = shelf ? 0.05 : 0.09;
+        const postGeo = new THREE.BoxGeometry(post, totalHeight, post);
+        const beamGeo = new THREE.BoxGeometry(post * 0.7, shelf ? 0.04 : 0.08, len);
+        const own = [postGeo, beamGeo];
+        let boardGeo = null;
+        if (shelf) { boardGeo = new THREE.BoxGeometry(t.depth, 0.025, len); own.push(boardGeo); }
+        group.userData = { isRackElement: true, ownGeometries: own };
+        const beamMat = shelf ? this.sharedAssets.materials.beamShelf : this.sharedAssets.materials.beamOrange;
+        for (let mm = 0; mm <= rk.modulos; mm++) {
+            const zPos = zc - len / 2 + mm * t.moduleW;
+            [-t.depth / 2, t.depth / 2].forEach(dx => {
+                const p = new THREE.Mesh(postGeo, this.sharedAssets.materials.metalPost);
+                p.position.set(x + dx, totalHeight / 2, zPos);
+                group.add(p);
             });
         }
-        for (let n = 1; n <= this.floors; n++) {
-            const y = 0.2 + (n - 1) * floorHeight;
-            [-depth / 2, depth / 2].forEach(dx => {
-                const beam = new THREE.Mesh(beamGeo, this.sharedAssets.materials.beamOrange);
-                beam.position.set(x + dx, y, 0);
+        for (let n = 1; n <= rk.niveles; n++) {
+            const y = 0.2 + (n - 1) * t.floorH;
+            [-t.depth / 2, t.depth / 2].forEach(dx => {
+                const beam = new THREE.Mesh(beamGeo, beamMat);
+                beam.position.set(x + dx, y, zc);
                 group.add(beam);
             });
+            if (boardGeo) {
+                const board = new THREE.Mesh(boardGeo, this.sharedAssets.materials.shelfBoard);
+                board.position.set(x, y + 0.02, zc);
+                group.add(board);
+            }
         }
         this.scene.add(group);
     }
@@ -1947,21 +2124,23 @@ class WarehouseApp {
         const data = this.inventory.get(posId);
         if (!mesh || !data) return;
         const baseY = mesh.userData.baseY;
+        const g = mesh.userData.geos;
+        const lift = g.cargoH / 2 + 0.02;
         if (data.estado === 'occupied') {
-            mesh.geometry = this.sharedAssets.cargoGeo;
-            mesh.position.y = baseY + 0.38;
+            mesh.geometry = g.cargo;
+            mesh.position.y = baseY + lift;
             if (this.colorMode === 'category') {
                 mesh.material = this.sharedAssets.categoryMaterials[data.categoria] || this.sharedAssets.materials.catNone;
             } else {
                 mesh.material = data.posicion === 1 ? this.sharedAssets.materials.occupiedPos1 : this.sharedAssets.materials.occupiedPos2;
             }
         } else if (this.freeSlotMode === 'box') {
-            mesh.geometry = this.sharedAssets.cargoGeo;
-            mesh.position.y = baseY + 0.38;
+            mesh.geometry = g.cargo;
+            mesh.position.y = baseY + lift;
             mesh.material = this.sharedAssets.materials.freeBox;
         } else {
-            mesh.geometry = this.sharedAssets.freePadGeo;
-            mesh.position.y = baseY + 0.05;
+            mesh.geometry = g.pad;
+            mesh.position.y = baseY + 0.04;
             mesh.material = this.sharedAssets.materials.freePad;
         }
     }
@@ -1989,7 +2168,7 @@ class WarehouseApp {
         });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                ['stock-modal', 'config-modal', 'catalog-modal', 'users-modal', 'perms-modal', 'compare-history-modal', 'history-modal', 'confirm-modal']
+                ['stock-modal', 'config-modal', 'catalog-modal', 'categories-modal', 'users-modal', 'perms-modal', 'compare-history-modal', 'history-modal', 'confirm-modal']
                     .forEach(id => { const el = document.getElementById(id); if (!el.classList.contains('hidden')) closeModalById(id); });
             }
         });
@@ -2033,7 +2212,7 @@ class WarehouseApp {
                 if (data.estado === 'occupied') {
                     badge.innerText = `POS ${data.posicion} · OCUPADO`;
                     badge.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-500/20 text-blue-300';
-                    catEl.innerHTML = this.categoryBadge(data.categoria);
+                    catEl.innerHTML = this.categoryBadge(data.categoria, data.subcategoria);
                     catEl.classList.remove('hidden');
                     document.getElementById('tooltip-status').innerText = `${data.sku || 'SIN SKU'} — ${this.fmtQty(data.cantidad)} ${data.unidad || 'UNI'}`;
                     document.getElementById('tooltip-sku').innerText = `${data.descripcion || 'Sin descripción'} | Lote: ${data.lote || 'N/A'}`;
@@ -2041,7 +2220,7 @@ class WarehouseApp {
                     badge.innerText = 'LIBRE';
                     badge.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/20 text-emerald-300';
                     catEl.classList.add('hidden');
-                    document.getElementById('tooltip-status').innerText = `Rack ${data.rack} · Módulo ${data.espacio} · Nivel ${data.piso}`;
+                    document.getElementById('tooltip-status').innerText = `${this.rackLabel(data.rack)} · Módulo ${data.espacio} · Nivel ${data.piso}`;
                     document.getElementById('tooltip-sku').innerText = this.can('stock.move') ? 'Clic para ingresar pallet' : 'Clic para ver detalle';
                 }
             } else {
@@ -2072,8 +2251,9 @@ class WarehouseApp {
     }
 
     setCameraView(preset) {
-        const span = Math.max(16, this.numRacks * 2.6, this.spaces * 1.8);
-        const midY = this.floors * this.metrics.floorHeight / 2;
+        const ext = this.sceneExtent || { width: 10, length: 12, height: 6 };
+        const span = Math.max(14, ext.width * 1.1, ext.length * 1.1);
+        const midY = ext.height / 2;
         if (preset === 'iso') {
             this.cameraTargetGoal = new THREE.Vector3(0, midY, 0);
             this.cameraPosGoal = new THREE.Vector3(span * 0.85, span * 0.65, span * 1.1);
@@ -2095,11 +2275,12 @@ class WarehouseApp {
     }
 
     focusOnRack(rackNumber) {
-        const startX = -((this.numRacks - 1) * this.metrics.rackSpacing) / 2;
-        const rackX = startX + (rackNumber - 1) * this.metrics.rackSpacing;
-        const midY = this.floors * this.metrics.floorHeight / 2;
-        this.cameraTargetGoal = new THREE.Vector3(rackX, midY, 0);
-        this.cameraPosGoal = new THREE.Vector3(rackX + 6.5, midY + 3.5, 13);
+        const L = this.rackLayout[rackNumber];
+        if (!L) return;
+        const midY = L.height / 2;
+        const dist = Math.max(5, L.len * 0.9, L.height * 1.4);
+        this.cameraTargetGoal = new THREE.Vector3(L.x, midY, L.zc);
+        this.cameraPosGoal = new THREE.Vector3(L.x + dist * 0.75, midY + dist * 0.35, L.zc + dist * 0.9);
     }
 
     focusOnPosition(posId) {
@@ -2131,6 +2312,7 @@ class WarehouseApp {
 
     resetFilters() {
         ['filter-rack', 'filter-floor', 'filter-status', 'filter-category'].forEach(id => document.getElementById(id).value = 'all');
+        this.updateSubcategoryFilter();
         this.clearSearch();
     }
 
@@ -2139,6 +2321,7 @@ class WarehouseApp {
         const floorFilter = document.getElementById('filter-floor').value;
         const statusFilter = document.getElementById('filter-status').value;
         const catFilter = document.getElementById('filter-category').value;
+        const subFilter = document.getElementById('filter-subcategory').value;
 
         this.palletMeshes.forEach((mesh, posId) => {
             const data = this.inventory.get(posId);
@@ -2148,7 +2331,7 @@ class WarehouseApp {
             if (rackFilter !== 'all' && parseInt(rackFilter) !== data.rack) visible = false;
             if (floorFilter !== 'all' && parseInt(floorFilter) !== data.piso) visible = false;
             if (statusFilter !== 'all' && statusFilter !== data.estado) visible = false;
-            if (!this.matchesCategoryFilter(data, catFilter)) visible = false;
+            if (!this.matchesCategoryFilter(data, catFilter, subFilter)) visible = false;
             mesh.visible = visible;
             if (!visible || mesh === this.hoveredMesh) return;
             this.updateSinglePalletVisual(posId);
@@ -2204,25 +2387,27 @@ class WarehouseApp {
         const rackSelect = document.getElementById('filter-rack');
         const prevVal = rackSelect.value;
         rackSelect.innerHTML = '<option value="all">Todos los Racks</option>' +
-            Array.from({ length: this.numRacks }, (_, i) => `<option value="${i + 1}">Rack ${i + 1} (R${i + 1})</option>`).join('');
-        rackSelect.value = (prevVal !== 'all' && parseInt(prevVal) <= this.numRacks) ? prevVal : 'all';
+            this.racks.map(rk => `<option value="${rk.numero}">${esc(this.rackLabel(rk.numero))}</option>`).join('');
+        rackSelect.value = (prevVal !== 'all' && this.getRack(prevVal)) ? prevVal : 'all';
 
         const rackList = document.getElementById('rack-summary-list');
-        const rackCap = this.spaces * this.floors * this.positionsPerSpace;
         const occByRack = {};
         this.inventory.forEach(i => { if (i.estado === 'occupied') occByRack[i.rack] = (occByRack[i.rack] || 0) + 1; });
-        rackList.innerHTML = Array.from({ length: this.numRacks }, (_, i) => {
-            const r = i + 1;
+        rackList.innerHTML = this.racks.map(rk => {
+            const r = rk.numero;
+            const t = this.rackType(rk);
+            const rackCap = this.rackCapacity(rk);
             const occ = occByRack[r] || 0;
             const p = ((occ / rackCap) * 100).toFixed(0);
             return `<div onclick="app.focusOnRack(${r})" class="group cursor-pointer bg-slate-50 hover:bg-brand-50/60 dark:bg-slate-800/50 dark:hover:bg-slate-800 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-600 transition text-xs">
                 <div class="flex justify-between items-center font-bold mb-1.5">
                     <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 group-hover:text-brand-600 transition">
-                        <i class="fa-solid fa-location-arrow text-[10px] text-slate-400 group-hover:text-brand-500"></i> Rack ${r} <span class="font-mono text-[10px] text-slate-400">(R${r})</span>
+                        <i class="fa-solid ${t.icon} text-[10px] ${rk.tipo === 'estanteria' ? 'text-sky-400' : 'text-slate-400'} group-hover:text-brand-500"></i> Rack ${r}${rk.nombre ? ` <span class="font-normal text-slate-500 truncate max-w-[110px]">· ${esc(rk.nombre)}</span>` : ''}
                     </span>
                     <span class="font-mono text-[11px] text-blue-600 dark:text-blue-400">${occ}/${rackCap} (${p}%)</span>
                 </div>
-                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden"><div class="bg-blue-600 h-1.5 rounded-full" style="width:${p}%"></div></div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden"><div class="${rk.tipo === 'estanteria' ? 'bg-sky-500' : 'bg-blue-600'} h-1.5 rounded-full" style="width:${p}%"></div></div>
+                <div class="mt-1 text-[10px] text-slate-400">${t.short} · ${rk.modulos} mód × ${rk.niveles} niv × ${rk.pos_modulo} pos</div>
             </div>`;
         }).join('');
 
@@ -2244,21 +2429,22 @@ class WarehouseApp {
             totalPallets++;
         });
         const active = document.getElementById('filter-category').value;
-        const rows = this.categories.map(c => ({ key: c.key, label: c.key, icon: c.icon, bar: c.bar, color: c.css }));
-        if (stats.__none__.pallets > 0) rows.push({ key: '__none__', label: 'SIN CATEGORÍA', icon: 'fa-circle-question', bar: 'bg-slate-500', color: '#64748b' });
+        const rows = this.categories.map(c => ({ key: c.key, label: c.key, icon: c.icon, color: c.css }));
+        if (stats.__none__.pallets > 0) rows.push({ key: '__none__', label: 'SIN CATEGORÍA', icon: 'fa-circle-question', color: '#64748b' });
+        if (!rows.length) { container.innerHTML = '<div class="text-[11px] text-slate-400">Aún no hay categorías.</div>'; return; }
 
         container.innerHTML = rows.map(r => {
             const st = stats[r.key];
             const pct = totalPallets ? (st.pallets / totalPallets * 100) : 0;
             const isActive = active === r.key;
-            return `<div onclick="app.filterByCategory('${r.key}')" class="cursor-pointer p-2 rounded-xl border text-xs transition ${isActive
+            return `<div onclick="app.filterByCategory('${esc(r.key).replace(/'/g, '&#39;')}')" class="cursor-pointer p-2 rounded-xl border text-xs transition ${isActive
                 ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-900/20'
                 : 'border-slate-200/70 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 hover:border-brand-400'}">
                 <div class="flex items-center justify-between mb-1">
-                    <span class="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200"><i class="fa-solid ${r.icon} text-[11px]" style="color:${r.color}"></i>${r.label}</span>
+                    <span class="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200"><i class="fa-solid ${esc(r.icon)} text-[11px]" style="color:${r.color}"></i>${esc(r.label)}</span>
                     <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400"><strong class="text-slate-800 dark:text-slate-100">${st.pallets}</strong> pallets</span>
                 </div>
-                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden"><div class="${r.bar} h-1.5 rounded-full" style="width:${pct.toFixed(1)}%"></div></div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full" style="background:${r.color};width:${pct.toFixed(1)}%"></div></div>
                 <div class="mt-1 text-[10px] font-mono text-slate-500 dark:text-slate-400">${this.fmtByUnit(st.units)}</div>
             </div>`;
         }).join('');
@@ -2275,13 +2461,14 @@ class WarehouseApp {
         const floorFilter = document.getElementById('filter-floor').value;
         const statusFilter = document.getElementById('filter-status').value;
         const catFilter = document.getElementById('filter-category').value;
+        const subFilter = document.getElementById('filter-subcategory').value;
 
         const filtered = [];
         this.inventory.forEach(data => {
             if (rackFilter !== 'all' && parseInt(rackFilter) !== data.rack) return;
             if (floorFilter !== 'all' && parseInt(floorFilter) !== data.piso) return;
             if (statusFilter !== 'all' && statusFilter !== data.estado) return;
-            if (!this.matchesCategoryFilter(data, catFilter)) return;
+            if (!this.matchesCategoryFilter(data, catFilter, subFilter)) return;
             if (!this.matchesSearch(data)) return;
             filtered.push(data);
         });
@@ -2294,7 +2481,7 @@ class WarehouseApp {
             return `<tr class="hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition">
                 <td class="py-2 px-3 font-mono font-bold text-blue-600 dark:text-blue-400">${item.id_posicion}</td>
                 <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${isOcc ? 'bg-blue-500/15 text-blue-500' : 'bg-emerald-500/15 text-emerald-500'}">${isOcc ? 'Ocupado' : 'Libre'}</span></td>
-                <td class="py-2 px-3">${isOcc ? this.categoryBadge(item.categoria) : '<span class="text-slate-400">—</span>'}</td>
+                <td class="py-2 px-3">${isOcc ? this.categoryBadge(item.categoria, item.subcategoria) : '<span class="text-slate-400">—</span>'}</td>
                 <td class="py-2 px-3 font-mono font-bold">${esc(item.sku) || '—'}</td>
                 <td class="py-2 px-3 text-slate-600 dark:text-slate-300 truncate max-w-[200px]">${esc(item.descripcion) || '—'}</td>
                 <td class="py-2 px-3 font-mono text-right font-bold">${isOcc ? this.fmtQty(item.cantidad) : 0}</td>
@@ -2321,7 +2508,7 @@ class WarehouseApp {
 
         document.getElementById('pm-pos').value = posId;
         document.getElementById('pm-id').innerText = posId;
-        document.getElementById('pm-coords').innerText = `Rack ${data.rack} · Módulo ${data.espacio} · Nivel ${data.piso} · Pos ${data.posicion}`;
+        document.getElementById('pm-coords').innerText = `${this.rackLabel(data.rack)} · Módulo ${data.espacio} · Nivel ${data.piso} · Pos ${data.posicion}`;
         const st = document.getElementById('pm-status');
         st.innerText = isOcc ? 'OCUPADO' : 'LIBRE';
         st.className = `text-[10px] px-2 py-0.5 rounded font-bold ${isOcc ? 'bg-blue-500/15 text-blue-500' : 'bg-emerald-500/15 text-emerald-600'}`;
@@ -2331,7 +2518,7 @@ class WarehouseApp {
         document.getElementById('pm-readonly-note').classList.toggle('hidden', canMove);
 
         if (isOcc) {
-            document.getElementById('pm-cur-cat').innerHTML = this.categoryBadge(data.categoria);
+            document.getElementById('pm-cur-cat').innerHTML = this.categoryBadge(data.categoria, data.subcategoria);
             document.getElementById('pm-cur-sku').innerText = data.sku || 'SIN SKU';
             document.getElementById('pm-cur-desc').innerText = data.descripcion || 'Sin descripción';
             document.getElementById('pm-cur-qty').innerText = `${this.fmtQty(data.cantidad)} ${data.unidad || 'UNI'}`;
@@ -2385,7 +2572,7 @@ class WarehouseApp {
         const um = document.getElementById(`${prefix}-um`);
         const art = this.findArticle(input.value);
         if (art) {
-            info.innerHTML = `${this.categoryBadge(art.categoria)} <span class="ml-1 text-slate-600 dark:text-slate-300">${esc(art.descripcion)}</span> <span class="font-mono font-bold">· ${esc(art.unidad)}</span>`;
+            info.innerHTML = `${this.categoryBadge(art.categoria, art.subcategoria)} <span class="ml-1 text-slate-600 dark:text-slate-300">${esc(art.descripcion)}</span> <span class="font-mono font-bold">· ${esc(art.unidad)}</span>`;
             um.innerText = art.unidad;
         } else {
             info.innerHTML = input.value.trim()
@@ -2538,74 +2725,122 @@ class WarehouseApp {
     openConfig() {
         if (!this.can('config.warehouse')) return this.deny();
         document.getElementById('cfg-name').value = this.warehouseName;
-        document.getElementById('cfg-racks').value = this.numRacks;
-        document.getElementById('cfg-spaces').value = this.spaces;
-        document.getElementById('cfg-floors').value = this.floors;
-        document.getElementById('cfg-pps').value = this.positionsPerSpace;
-        document.getElementById('cfg-empty-rack').innerHTML = Array.from({ length: this.numRacks }, (_, i) => `<option value="${i + 1}">Rack ${i + 1}</option>`).join('');
-        this.previewStructure();
+        document.getElementById('cfg-empty-rack').innerHTML = this.racks.map(rk => `<option value="${rk.numero}">${esc(this.rackLabel(rk.numero))}</option>`).join('');
+        this.resetNewRackForm();
+        this.renderRacksConfig();
         openModalById('config-modal');
     }
 
-    closeConfig() { closeModalById('config-modal'); }
+    rackStockCount(n) {
+        let c = 0;
+        this.inventory.forEach(i => { if (i.rack === n && i.estado === 'occupied') c++; });
+        return c;
+    }
 
-    readStructureInputs() {
-        const clamp = (v, a, b) => Math.min(b, Math.max(a, parseInt(v) || a));
+    /** Tabla editable: cada rack con su propio tipo, módulos, niveles y posiciones */
+    renderRacksConfig() {
+        const typeOpts = (sel) => Object.entries(this.rackTypes).map(([k, t]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${t.label}</option>`).join('');
+        const tbody = document.getElementById('racks-cfg-body');
+        tbody.innerHTML = this.racks.map(rk => {
+            const n = rk.numero;
+            const occ = this.rackStockCount(n);
+            return `<tr class="align-middle" id="rk-row-${n}">
+                <td class="p-2 font-mono font-extrabold text-blue-600 dark:text-blue-400 whitespace-nowrap">R${n}</td>
+                <td class="p-2"><input id="rk-nombre-${n}" value="${esc(rk.nombre)}" maxlength="40" class="inp !py-1.5" placeholder="Ej: Etiquetas"></td>
+                <td class="p-2"><select id="rk-tipo-${n}" class="inp !py-1.5">${typeOpts(rk.tipo)}</select></td>
+                <td class="p-2"><input id="rk-mod-${n}" type="number" min="1" max="20" value="${rk.modulos}" class="inp !py-1.5 text-center font-mono font-bold w-16" oninput="app.updateRackRowCap(${n})"></td>
+                <td class="p-2"><input id="rk-niv-${n}" type="number" min="1" max="12" value="${rk.niveles}" class="inp !py-1.5 text-center font-mono font-bold w-16" oninput="app.updateRackRowCap(${n})"></td>
+                <td class="p-2"><select id="rk-pos-${n}" class="inp !py-1.5 font-mono font-bold w-16" onchange="app.updateRackRowCap(${n})"><option value="1" ${rk.pos_modulo === 1 ? 'selected' : ''}>1</option><option value="2" ${rk.pos_modulo === 2 ? 'selected' : ''}>2</option></select></td>
+                <td class="p-2 text-center font-mono text-xs" id="rk-cap-${n}">${this.rackCapacity(rk)}</td>
+                <td class="p-2 text-center font-mono text-xs ${occ ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-slate-400'}">${occ}</td>
+                <td class="p-2 text-center whitespace-nowrap space-x-1">
+                    <button onclick="app.saveRack(${n})" class="px-2.5 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-bold" title="Guardar cambios de este rack"><i class="fa-solid fa-check"></i></button>
+                    <button onclick="app.focusOnRack(${n}); app.closeConfig()" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-[11px]" title="Ver en 3D"><i class="fa-solid fa-crosshairs"></i></button>
+                    <button onclick="app.deleteRack(${n})" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-[11px] ${occ ? 'opacity-40' : ''}" title="${occ ? 'Tiene stock: vacíalo primero' : 'Eliminar rack'}"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            </tr>`;
+        }).join('');
+        const total = this.capacity();
+        document.getElementById('racks-cfg-summary').innerHTML =
+            `${this.racks.length} rack(s) · capacidad total <strong class="font-mono">${total.toLocaleString('es-PE')}</strong> posiciones`;
+    }
+
+    updateRackRowCap(n) {
+        const v = (id, a, b) => Math.min(b, Math.max(a, parseInt(document.getElementById(id).value) || a));
+        document.getElementById(`rk-cap-${n}`).innerText = v(`rk-mod-${n}`, 1, 20) * v(`rk-niv-${n}`, 1, 12) * v(`rk-pos-${n}`, 1, 2);
+    }
+
+    rackFormValues(n) {
+        const v = (id, a, b) => Math.min(b, Math.max(a, parseInt(document.getElementById(id).value) || a));
+        const p = n === null ? 'nr' : `rk`;
+        const sfx = n === null ? '' : `-${n}`;
         return {
-            racks: clamp(document.getElementById('cfg-racks').value, 1, 30),
-            spaces: clamp(document.getElementById('cfg-spaces').value, 1, 20),
-            floors: clamp(document.getElementById('cfg-floors').value, 1, 10),
-            pps: clamp(document.getElementById('cfg-pps').value, 1, 2)
+            nombre: document.getElementById(`${p}-nombre${sfx}`).value.trim(),
+            tipo: document.getElementById(`${p}-tipo${sfx}`).value,
+            modulos: v(`${p}-mod${sfx}`, 1, 20),
+            niveles: v(`${p}-niv${sfx}`, 1, 12),
+            pos: v(`${p}-pos${sfx}`, 1, 2)
         };
     }
 
-    stepCfg(id, delta) {
-        const el = document.getElementById(id);
-        el.value = (parseInt(el.value) || 0) + delta;
-        const s = this.readStructureInputs();
-        document.getElementById('cfg-racks').value = s.racks;
-        document.getElementById('cfg-spaces').value = s.spaces;
-        document.getElementById('cfg-floors').value = s.floors;
-        this.previewStructure();
-    }
-
-    presetRacks(n) {
-        document.getElementById('cfg-racks').value = n;
-        this.previewStructure();
-    }
-
-    blockedPositions(s) {
+    async saveRack(n) {
+        if (!this.can('config.warehouse')) return this.deny();
+        const f = this.rackFormValues(n);
         const blocked = [];
         this.inventory.forEach(i => {
-            if (i.estado === 'occupied' && (i.rack > s.racks || i.espacio > s.spaces || i.piso > s.floors || i.posicion > s.pps)) blocked.push(i.id_posicion);
+            if (i.rack === n && i.estado === 'occupied' && (i.espacio > f.modulos || i.piso > f.niveles || i.posicion > f.pos)) blocked.push(i.id_posicion);
         });
-        return blocked;
+        if (blocked.length) return this.showToast(`No se puede achicar el Rack ${n}: ${blocked.length} posición(es) con stock quedarían fuera (${blocked.slice(0, 4).join(', ')}${blocked.length > 4 ? '…' : ''}).`, 'error');
+        const res = await this.rpc('fn_rack_guardar', { p_numero: n, p_nombre: f.nombre, p_tipo: f.tipo, p_modulos: f.modulos, p_niveles: f.niveles, p_pos: f.pos },
+            `Rack ${n} actualizado: ${f.modulos} módulos × ${f.niveles} niveles × ${f.pos} pos.`);
+        if (res.ok) this.openConfig();
     }
 
-    previewStructure() {
-        const s = this.readStructureInputs();
-        const cap = s.racks * s.spaces * s.floors * s.pps;
-        const blocked = this.blockedPositions(s);
-        const el = document.getElementById('cfg-preview');
-        const same = s.racks === this.numRacks && s.spaces === this.spaces && s.floors === this.floors && s.pps === this.positionsPerSpace;
-        let html = `Capacidad resultante: <strong class="font-mono">${cap.toLocaleString('es-PE')}</strong> posiciones (actual: <span class="font-mono">${this.capacity().toLocaleString('es-PE')}</span>).`;
-        if (same) html += ' <span class="text-slate-400">Sin cambios.</span>';
-        if (blocked.length) {
-            html += `<div class="mt-1.5 text-rose-600 dark:text-rose-400 font-semibold"><i class="fa-solid fa-ban mr-1"></i>No se puede aplicar: ${blocked.length} posición(es) con stock quedarían fuera (${blocked.slice(0, 6).join(', ')}${blocked.length > 6 ? '…' : ''}). Libéralas o vacía esos racks primero.</div>`;
-        }
-        el.innerHTML = html;
-        return { s, blocked, same };
+    onNewRackTypeChange() {
+        const tipo = document.getElementById('nr-tipo').value;
+        const d = tipo === 'estanteria' ? { mod: 4, niv: 6, pos: 1 } : { mod: 8, niv: 5, pos: 2 };
+        document.getElementById('nr-mod').value = d.mod;
+        document.getElementById('nr-niv').value = d.niv;
+        document.getElementById('nr-pos').value = d.pos;
+        this.updateNewRackCap();
     }
 
-    async applyStructure() {
+    updateNewRackCap() {
+        const f = this.rackFormValues(null);
+        document.getElementById('nr-cap').innerText = `${f.modulos * f.niveles * f.pos} posiciones`;
+    }
+
+    resetNewRackForm() {
+        document.getElementById('nr-nombre').value = '';
+        document.getElementById('nr-tipo').value = 'pallet';
+        this.onNewRackTypeChange();
+    }
+
+    async addRack() {
         if (!this.can('config.warehouse')) return this.deny();
-        const { s, blocked, same } = this.previewStructure();
-        if (same) return this.showToast('No hay cambios en la estructura.', 'error');
-        if (blocked.length) return this.showToast('Cambio bloqueado: hay stock en posiciones que se eliminarían.', 'error');
-        const res = await this.rpc('fn_config', { p_racks: s.racks, p_modulos: s.spaces, p_niveles: s.floors, p_pos: s.pps },
-            `Estructura actualizada: ${s.racks} racks · ${s.spaces} módulos · ${s.floors} niveles · ${s.pps} pos/módulo.`);
-        if (res.ok) { this.setCameraView('iso'); this.openConfig(); }
+        if (this.racks.length >= 30) return this.showToast('Se alcanzó el máximo de 30 racks.', 'error');
+        const f = this.rackFormValues(null);
+        const res = await this.rpc('fn_rack_guardar', { p_numero: null, p_nombre: f.nombre, p_tipo: f.tipo, p_modulos: f.modulos, p_niveles: f.niveles, p_pos: f.pos });
+        if (!res.ok) return;
+        this.showToast(`Rack ${res.data} creado (${this.rackTypes[f.tipo].label}: ${f.modulos} × ${f.niveles} × ${f.pos}).`);
+        this.setCameraView('iso');
+        this.openConfig();
     }
+
+    deleteRack(n) {
+        if (!this.can('config.warehouse')) return this.deny();
+        const occ = this.rackStockCount(n);
+        if (occ) return this.showToast(`El Rack ${n} tiene stock en ${occ} posición(es). Vacíalo antes de eliminarlo.`, 'error');
+        if (this.racks.length <= 1) return this.showToast('El almacén debe tener al menos un rack.', 'error');
+        this.askConfirm({
+            title: `¿Eliminar el ${this.rackLabel(n)}?`,
+            msg: 'El rack está vacío. Se quitará del almacén para todos los usuarios. Los demás racks conservan su número.',
+            okText: 'Eliminar rack',
+            onOk: async () => { const r = await this.rpc('fn_rack_eliminar', { p_numero: n }, `Rack ${n} eliminado.`); if (r.ok) this.openConfig(); }
+        });
+    }
+
+    closeConfig() { closeModalById('config-modal'); }
 
     async saveWarehouseName() {
         if (!this.can('config.warehouse')) return this.deny();
@@ -2619,7 +2854,7 @@ class WarehouseApp {
         this.inventory.forEach(i => { if (i.rack === r && i.estado === 'occupied') n++; });
         if (!n) return this.showToast(`El Rack ${r} ya está vacío.`, 'error');
         this.askConfirm({
-            title: `¿Vaciar el Rack ${r}?`,
+            title: `¿Vaciar el ${this.rackLabel(r)}?`,
             msg: `Se liberarán ${n} posiciones con stock. Antes se guarda una versión para poder restaurar.`,
             okText: 'Vaciar rack', typeWord: `RACK${r}`,
             onOk: () => this.rpc('fn_vaciar', { p_rack: r }, `Rack ${r} vaciado.`)
@@ -2673,7 +2908,8 @@ class WarehouseApp {
         }
         const filas = [];
         this.inventory.forEach(item => {
-            const w = (this.floors + 1 - item.piso) * (0.4 / this.floors) + 0.15;
+            const niv = this.getRack(item.rack)?.niveles || this.floors;
+            const w = (niv + 1 - item.piso) * (0.4 / niv) + 0.15;
             if (Math.random() < w) {
                 const d = demo[Math.floor(Math.random() * demo.length)];
                 const month = String(Math.floor(Math.random() * 11) + 1).padStart(2, '0');
@@ -2691,12 +2927,14 @@ class WarehouseApp {
         if (!this.can('config.warehouse')) return this.deny();
         try {
             this.setSync('loading');
-            const [stock, articulos, movimientos, versiones, perfiles] = await Promise.all([
+            const [stock, articulos, movimientos, versiones, perfiles, categorias, subcategorias] = await Promise.all([
                 this.fetchAll('stock', '*', 'id_posicion'),
                 this.fetchAll('articulos', '*', 'sku'),
                 this.fetchAll('movimientos', '*', 'id', false),
                 this.fetchAll('versiones', 'id,fecha,usuario,nombre,operacion,detalle,config,ocupados,capacidad', 'id', false),
-                this.fetchAll('perfiles', 'email,usuario,nombre,rol,activo,creado,ultimo_acceso', 'email')
+                this.fetchAll('perfiles', 'email,usuario,nombre,rol,activo,creado,ultimo_acceso', 'email'),
+                this.fetchAll('categorias', '*', 'orden'),
+                this.fetchAll('subcategorias', '*', 'categoria_id')
             ]);
             this.setSync('ok');
             const wb = XLSX.utils.book_new();
@@ -2705,6 +2943,8 @@ class WarehouseApp {
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(movimientos.length ? movimientos : [{ tipo: '(vacío)' }]), 'Movimientos');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(versiones.map(v => ({ ...v, config: JSON.stringify(v.config) }))), 'Versiones');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(perfiles), 'Usuarios');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(categorias.length ? categorias : [{ nombre: '(vacío)' }]), 'Categorias');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subcategorias.length ? subcategorias : [{ nombre: '(vacío)' }]), 'Subcategorias');
             XLSX.writeFile(wb, `Respaldo_Ebusus_${new Date().toISOString().slice(0, 10)}.xlsx`);
             this.showToast('Respaldo descargado (Excel con todas las tablas).');
         } catch (e) {
@@ -2729,12 +2969,12 @@ class WarehouseApp {
     renderCatalog() {
         const q = this.normText(document.getElementById('cat-search').value);
         const arts = Array.from(this.catalog.values())
-            .filter(a => !q || [a.sku, a.descripcion, a.categoria, a.unidad].some(v => this.normText(v).includes(q)))
+            .filter(a => !q || [a.sku, a.descripcion, a.categoria, a.subcategoria, a.unidad].some(v => this.normText(v).includes(q)))
             .sort((a, b) => a.sku.localeCompare(b.sku));
         document.getElementById('cat-count').innerText = `${arts.length} de ${this.catalog.size} artículos`;
         const tbody = document.getElementById('catalog-table-body');
         if (!arts.length) {
-            tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">${this.catalog.size ? 'Sin resultados.' : 'Aún no hay artículos. Crea el primero con el formulario de arriba.'}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">${this.catalog.size ? 'Sin resultados.' : 'Aún no hay artículos. Crea el primero con el formulario de arriba.'}</td></tr>`;
             return;
         }
         tbody.innerHTML = arts.map(a => {
@@ -2743,6 +2983,7 @@ class WarehouseApp {
                 <td class="p-2.5 font-mono font-bold">${esc(a.sku)}</td>
                 <td class="p-2.5">${esc(a.descripcion)}</td>
                 <td class="p-2.5">${this.categoryBadge(a.categoria)}</td>
+                <td class="p-2.5 text-slate-600 dark:text-slate-300">${esc(a.subcategoria) || '<span class="text-slate-400">—</span>'}</td>
                 <td class="p-2.5 font-mono font-bold">${esc(a.unidad)}</td>
                 <td class="p-2.5 text-right font-mono">${st.pallets}</td>
                 <td class="p-2.5 text-right font-mono">${st.pallets ? `${this.fmtQty(st.qty)} ${esc(a.unidad)}` : '—'}</td>
@@ -2754,8 +2995,34 @@ class WarehouseApp {
         }).join('');
     }
 
+    /** Rellena la lista de categorías del formulario de artículos */
+    fillCatalogCategoryOptions(keep = false) {
+        const sel = document.getElementById('cat-cat');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">— Elige —</option>' + this.categories.map(c => `<option value="${c.id}">${esc(c.key)}</option>`).join('');
+        if (keep && this.getCategoryById(prev)) sel.value = prev;
+        this.onCatalogCategoryChange(keep);
+    }
+
+    /** Subcategorías vinculadas a la categoría elegida */
+    onCatalogCategoryChange(keep = false) {
+        const cat = this.getCategoryById(document.getElementById('cat-cat').value);
+        const sub = document.getElementById('cat-sub');
+        const prev = sub.value;
+        if (!cat) {
+            sub.innerHTML = '<option value="">— Primero la categoría —</option>';
+            sub.disabled = true;
+            return;
+        }
+        sub.disabled = false;
+        sub.innerHTML = `<option value="">${cat.subs.length ? '— Sin subcategoría —' : '(esta categoría no tiene subcategorías)'}</option>` +
+            cat.subs.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+        if (keep && cat.subs.some(x => String(x.id) === prev)) sub.value = prev;
+    }
+
     resetArticleForm() {
         document.getElementById('catalog-form').reset();
+        this.fillCatalogCategoryOptions();
         document.getElementById('cat-editing').value = '';
         document.getElementById('cat-sku').readOnly = false;
         document.getElementById('cat-sku').classList.remove('opacity-60');
@@ -2771,7 +3038,9 @@ class WarehouseApp {
         document.getElementById('cat-sku').readOnly = true;
         document.getElementById('cat-sku').classList.add('opacity-60');
         document.getElementById('cat-desc').value = a.descripcion;
-        document.getElementById('cat-cat').value = a.categoria;
+        document.getElementById('cat-cat').value = a.categoria_id || '';
+        this.onCatalogCategoryChange();
+        document.getElementById('cat-sub').value = a.subcategoria_id || '';
         document.getElementById('cat-um').value = a.unidad;
         document.getElementById('cat-submit').innerText = 'Guardar cambios';
         document.getElementById('cat-cancel').classList.remove('hidden');
@@ -2784,15 +3053,19 @@ class WarehouseApp {
         const editing = document.getElementById('cat-editing').value;
         const sku = document.getElementById('cat-sku').value.trim().toUpperCase().replace(/\s+/g, '-');
         const descripcion = document.getElementById('cat-desc').value.trim();
-        const categoria = this.normalizeCategory(document.getElementById('cat-cat').value);
+        const categoria_id = Number(document.getElementById('cat-cat').value) || null;
+        const subVal = document.getElementById('cat-sub').value;
+        const subcategoria_id = subVal ? Number(subVal) : null;
         const unidad = this.normalizeUnit(document.getElementById('cat-um').value) || 'UNI';
-        if (!sku || !descripcion || !categoria) return this.showToast('Completa SKU, descripción y categoría.', 'error');
+        if (!sku || !descripcion || !categoria_id) return this.showToast('Completa SKU, descripción y categoría.', 'error');
+        const cat = this.getCategoryById(categoria_id);
+        if (subcategoria_id && !cat.subs.some(x => x.id === subcategoria_id)) return this.showToast('La subcategoría no pertenece a la categoría elegida.', 'error');
         let ok;
         if (!editing) {
             if (this.catalog.has(sku)) return this.showToast(`El SKU ${sku} ya existe en el maestro.`, 'error');
-            ok = await this.write(this.sb.from('articulos').insert({ sku, descripcion, categoria, unidad }), `Artículo ${sku} creado.`);
+            ok = await this.write(this.sb.from('articulos').insert({ sku, descripcion, categoria_id, subcategoria_id, unidad }), `Artículo ${sku} creado.`);
         } else {
-            ok = await this.write(this.sb.from('articulos').update({ descripcion, categoria, unidad }).eq('sku', editing), `Artículo ${editing} actualizado.`);
+            ok = await this.write(this.sb.from('articulos').update({ descripcion, categoria_id, subcategoria_id, unidad }).eq('sku', editing), `Artículo ${editing} actualizado.`);
         }
         if (ok) { this.resetArticleForm(); this.renderCatalog(); }
     }
@@ -2807,6 +3080,196 @@ class WarehouseApp {
             okText: 'Eliminar',
             onOk: async () => {
                 if (await this.write(this.sb.from('articulos').delete().eq('sku', sku), `Artículo ${sku} eliminado.`)) this.renderCatalog();
+            }
+        });
+    }
+
+
+    // =========================================================================
+    // 8b. CATEGORÍAS Y SUBCATEGORÍAS (ADMIN)
+    // =========================================================================
+    get categoryIcons() {
+        return ['fa-tag', 'fa-boxes-stacked', 'fa-seedling', 'fa-leaf', 'fa-wheat-awn', 'fa-flask', 'fa-droplet', 'fa-bottle-water',
+                'fa-spray-can', 'fa-building', 'fa-box', 'fa-tractor', 'fa-gears', 'fa-screwdriver-wrench', 'fa-shield-halved', 'fa-recycle',
+                'fa-circle-dot', 'fa-tape', 'fa-helmet-safety', 'fa-broom', 'fa-flask-vial', 'fa-dolly', 'fa-pallet', 'fa-truck'];
+    }
+
+    openCategories() {
+        if (!this.can('catalog.manage')) return this.deny();
+        if (!this.selectedCategoryId || !this.getCategoryById(this.selectedCategoryId)) this.selectedCategoryId = this.categories[0]?.id || null;
+        const iconSel = document.getElementById('catf-icon');
+        iconSel.innerHTML = this.categoryIcons.map(i => `<option value="${i}">${i.replace('fa-', '')}</option>`).join('');
+        this.resetCategoryForm();
+        this.resetSubForm();
+        this.renderCategoriesAdmin();
+        openModalById('categories-modal');
+    }
+
+    closeCategories() { closeModalById('categories-modal'); }
+
+    previewCategoryIcon() {
+        const icon = document.getElementById('catf-icon').value;
+        const color = document.getElementById('catf-color').value;
+        document.getElementById('catf-preview').innerHTML = `<i class="fa-solid ${esc(icon)}" style="color:${color}"></i>`;
+    }
+
+    renderCategoriesAdmin() {
+        const countArts = (fn) => Array.from(this.catalog.values()).filter(fn).length;
+        const list = document.getElementById('cat-admin-list');
+        if (!this.categories.length) {
+            list.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">No hay categorías. Crea la primera con el formulario.</div>';
+        } else {
+            list.innerHTML = this.categories.map(c => {
+                const n = countArts(a => a.categoria_id === c.id);
+                const sel = c.id === this.selectedCategoryId;
+                return `<div onclick="app.selectCategory(${c.id})" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl border transition ${sel
+                    ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-brand-400'}">
+                    <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:${c.css}22;color:${c.css}"><i class="fa-solid ${esc(c.icon)}"></i></span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold truncate">${esc(c.key)}</div>
+                        <div class="text-[10px] text-slate-400">${c.subs.length} subcategoría(s) · ${n} artículo(s)</div>
+                    </div>
+                    <button onclick="event.stopPropagation(); app.editCategory(${c.id})" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-[11px]" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="event.stopPropagation(); app.deleteCategory(${c.id})" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-[11px] ${n ? 'opacity-40' : ''}" title="${n ? 'En uso: no se puede eliminar' : 'Eliminar'}"><i class="fa-solid fa-trash"></i></button>
+                </div>`;
+            }).join('');
+        }
+
+        const cat = this.getCategoryById(this.selectedCategoryId);
+        document.getElementById('sub-panel-empty').classList.toggle('hidden', !!cat);
+        document.getElementById('sub-panel').classList.toggle('hidden', !cat);
+        if (!cat) return;
+        document.getElementById('sub-panel-title').innerHTML = `<span class="inline-flex items-center gap-1.5"><i class="fa-solid ${esc(cat.icon)}" style="color:${cat.css}"></i>${esc(cat.key)}</span>`;
+        const subList = document.getElementById('sub-admin-list');
+        subList.innerHTML = cat.subs.length ? cat.subs.map(x => {
+            const n = countArts(a => a.subcategoria_id === x.id);
+            return `<div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
+                <i class="fa-solid fa-turn-up fa-rotate-90 text-[10px] text-slate-400"></i>
+                <div class="flex-1 min-w-0"><div class="text-xs font-semibold truncate">${esc(x.nombre)}</div><div class="text-[10px] text-slate-400">${n} artículo(s)</div></div>
+                <button onclick="app.editSubcategory(${x.id})" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-[11px]" title="Renombrar"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="app.deleteSubcategory(${x.id})" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-[11px] ${n ? 'opacity-40' : ''}" title="${n ? 'En uso: no se puede eliminar' : 'Eliminar'}"><i class="fa-solid fa-trash"></i></button>
+            </div>`;
+        }).join('') : '<div class="p-4 text-center text-xs text-slate-400">Esta categoría aún no tiene subcategorías.</div>';
+    }
+
+    selectCategory(id) {
+        this.selectedCategoryId = id;
+        this.resetSubForm();
+        this.renderCategoriesAdmin();
+    }
+
+    resetCategoryForm() {
+        document.getElementById('catf-editing').value = '';
+        document.getElementById('catf-name').value = '';
+        document.getElementById('catf-color').value = '#88c342';
+        document.getElementById('catf-icon').value = 'fa-tag';
+        document.getElementById('catf-submit').innerText = 'Crear categoría';
+        document.getElementById('catf-cancel').classList.add('hidden');
+        this.previewCategoryIcon();
+    }
+
+    editCategory(id) {
+        const c = this.getCategoryById(id);
+        if (!c) return;
+        document.getElementById('catf-editing').value = c.id;
+        document.getElementById('catf-name').value = c.key;
+        document.getElementById('catf-color').value = c.css;
+        document.getElementById('catf-icon').value = this.categoryIcons.includes(c.icon) ? c.icon : 'fa-tag';
+        document.getElementById('catf-submit').innerText = 'Guardar cambios';
+        document.getElementById('catf-cancel').classList.remove('hidden');
+        this.previewCategoryIcon();
+        document.getElementById('catf-name').focus();
+    }
+
+    async saveCategory(event) {
+        event.preventDefault();
+        if (!this.can('catalog.manage')) return this.deny();
+        const editing = Number(document.getElementById('catf-editing').value) || null;
+        const nombre = document.getElementById('catf-name').value.trim();
+        const color = document.getElementById('catf-color').value;
+        const icono = document.getElementById('catf-icon').value;
+        if (!nombre) return this.showToast('Escribe el nombre de la categoría.', 'error');
+        const dup = this.categories.find(c => this.normText(c.key) === this.normText(nombre) && c.id !== editing);
+        if (dup) return this.showToast(`Ya existe la categoría ${dup.key}.`, 'error');
+        let ok;
+        if (!editing) {
+            const orden = (Math.max(0, ...this.categories.map(c => c.orden || 0)) || 0) + 1;
+            ok = await this.write(this.sb.from('categorias').insert({ nombre, color, icono, orden }), `Categoría ${nombre.toUpperCase()} creada.`);
+            if (ok) {
+                const created = this.categories.find(c => this.normText(c.key) === this.normText(nombre));
+                if (created) this.selectedCategoryId = created.id;
+            }
+        } else {
+            ok = await this.write(this.sb.from('categorias').update({ nombre, color, icono }).eq('id', editing), 'Categoría actualizada. Los artículos y el stock se actualizaron con el nuevo nombre.');
+        }
+        if (ok) { this.resetCategoryForm(); this.renderCategoriesAdmin(); }
+    }
+
+    deleteCategory(id) {
+        if (!this.can('catalog.manage')) return this.deny();
+        const c = this.getCategoryById(id);
+        if (!c) return;
+        const n = Array.from(this.catalog.values()).filter(a => a.categoria_id === id).length;
+        if (n) return this.showToast(`La categoría ${c.key} la usan ${n} artículo(s). Cámbialos de categoría antes de eliminarla.`, 'error');
+        this.askConfirm({
+            title: `¿Eliminar la categoría ${c.key}?`,
+            msg: c.subs.length ? `También se eliminarán sus ${c.subs.length} subcategoría(s).` : 'No tiene artículos asociados.',
+            okText: 'Eliminar',
+            onOk: async () => {
+                if (await this.write(this.sb.from('categorias').delete().eq('id', id), `Categoría ${c.key} eliminada.`)) {
+                    if (this.selectedCategoryId === id) this.selectedCategoryId = this.categories[0]?.id || null;
+                    this.renderCategoriesAdmin();
+                }
+            }
+        });
+    }
+
+    resetSubForm() {
+        document.getElementById('subf-editing').value = '';
+        document.getElementById('subf-name').value = '';
+        document.getElementById('subf-submit').innerText = 'Agregar';
+        document.getElementById('subf-cancel').classList.add('hidden');
+    }
+
+    editSubcategory(id) {
+        const cat = this.getCategoryById(this.selectedCategoryId);
+        const x = cat?.subs.find(s => s.id === id);
+        if (!x) return;
+        document.getElementById('subf-editing').value = x.id;
+        document.getElementById('subf-name').value = x.nombre;
+        document.getElementById('subf-submit').innerText = 'Renombrar';
+        document.getElementById('subf-cancel').classList.remove('hidden');
+        document.getElementById('subf-name').focus();
+    }
+
+    async saveSubcategory(event) {
+        event.preventDefault();
+        if (!this.can('catalog.manage')) return this.deny();
+        const cat = this.getCategoryById(this.selectedCategoryId);
+        if (!cat) return this.showToast('Elige primero una categoría.', 'error');
+        const editing = Number(document.getElementById('subf-editing').value) || null;
+        const nombre = document.getElementById('subf-name').value.trim();
+        if (!nombre) return this.showToast('Escribe el nombre de la subcategoría.', 'error');
+        if (cat.subs.some(x => this.normText(x.nombre) === this.normText(nombre) && x.id !== editing)) return this.showToast(`"${nombre}" ya existe en ${cat.key}.`, 'error');
+        const ok = editing
+            ? await this.write(this.sb.from('subcategorias').update({ nombre }).eq('id', editing), 'Subcategoría renombrada.')
+            : await this.write(this.sb.from('subcategorias').insert({ categoria_id: cat.id, nombre }), `Subcategoría agregada a ${cat.key}.`);
+        if (ok) { this.resetSubForm(); this.renderCategoriesAdmin(); }
+    }
+
+    deleteSubcategory(id) {
+        if (!this.can('catalog.manage')) return this.deny();
+        const cat = this.getCategoryById(this.selectedCategoryId);
+        const x = cat?.subs.find(s => s.id === id);
+        if (!x) return;
+        const n = Array.from(this.catalog.values()).filter(a => a.subcategoria_id === id).length;
+        if (n) return this.showToast(`"${x.nombre}" la usan ${n} artículo(s). Cámbialos antes de eliminarla.`, 'error');
+        this.askConfirm({
+            title: `¿Eliminar la subcategoría "${x.nombre}"?`,
+            msg: `Se quitará de ${cat.key}.`,
+            okText: 'Eliminar',
+            onOk: async () => {
+                if (await this.write(this.sb.from('subcategorias').delete().eq('id', id), 'Subcategoría eliminada.')) this.renderCategoriesAdmin();
             }
         });
     }
@@ -2972,7 +3435,7 @@ class WarehouseApp {
     positionRow(item, emptyQty = 0) {
         return {
             ID_Posicion: item.id_posicion, Rack: item.rack, Modulo: item.espacio, Nivel: item.piso, Posicion: item.posicion,
-            Estado: item.estado, Categoria: item.categoria || '', SKU: item.sku || '', Descripcion: item.descripcion || '',
+            Estado: item.estado, Categoria: item.categoria || '', Subcategoria: item.subcategoria || '', SKU: item.sku || '', Descripcion: item.descripcion || '',
             Cantidad: item.estado === 'occupied' ? item.cantidad : emptyQty, Unidad_Medida: item.unidad || '',
             Lote: item.lote || '', Fecha_Ingreso: item.fecha_ingreso || ''
         };
@@ -2984,9 +3447,16 @@ class WarehouseApp {
         this.inventory.forEach(item => rows.push(this.positionRow(item, '')));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Plantilla_Inventario');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Array.from(this.catalog.values()).map(a => ({ SKU: a.sku, Descripcion: a.descripcion, Categoria: a.categoria, Unidad_Medida: a.unidad }))), 'Maestro_Articulos');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Array.from(this.catalog.values()).map(a => ({ SKU: a.sku, Descripcion: a.descripcion, Categoria: a.categoria, Subcategoria: a.subcategoria || '', Unidad_Medida: a.unidad }))), 'Maestro_Articulos');
+        const catList = [];
+        this.categories.forEach(c => {
+            if (!c.subs.length) catList.push({ Categoria: c.key, Subcategoria: '' });
+            c.subs.forEach(x => catList.push({ Categoria: c.key, Subcategoria: x.nombre }));
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(catList.length ? catList : [{ Categoria: '(sin categorías)' }]), 'Categorias_Validas');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
-            { Campo: 'Categoria', Valores_validos: 'MATERIA PRIMA · AGRONUTRICIÓN · EBUSUS', Nota: 'Se acepta sin tilde y "MP"' },
+            { Campo: 'Categoria', Valores_validos: this.categories.map(c => c.key).join(' · ') || '(crea categorías primero)', Nota: 'Ver hoja Categorias_Validas. Se acepta sin tilde ni mayúsculas' },
+            { Campo: 'Subcategoria', Valores_validos: 'Debe pertenecer a la categoría de la fila', Nota: 'Opcional. Ver hoja Categorias_Validas' },
             { Campo: 'Unidad_Medida', Valores_validos: 'UNI · Kg · Lt · Gr', Nota: 'Se acepta UND, KILOS, L, LITROS, G, GRAMOS' },
             { Campo: 'SKU', Valores_validos: 'Si no existe en el maestro, se crea al importar', Nota: 'Usa Categoria y Unidad_Medida de la fila' }
         ]), 'Instrucciones');
@@ -3013,6 +3483,7 @@ class WarehouseApp {
                     const libre = !sku || rawEstado === 'free' || rawEstado === 'libre';
                     const rawCat = row.Categoria ?? row.categoria ?? row['Categoría'] ?? '';
                     const rawUM = row.Unidad_Medida ?? row.Unidad ?? row.unidad ?? row.UM ?? '';
+                    const rawSub = row.Subcategoria ?? row.subcategoria ?? row['Subcategoría'] ?? '';
                     const cat = this.normalizeCategory(rawCat);
                     const um = this.normalizeUnit(rawUM);
                     if (!libre && !this.catalog.has(sku)) {
@@ -3022,7 +3493,7 @@ class WarehouseApp {
                     filas.push({
                         id_posicion: id, sku: libre ? '' : sku,
                         descripcion: String(row.Descripcion || row.descripcion || '').trim(),
-                        categoria: cat, unidad: um || 'UNI',
+                        categoria: cat, subcategoria: String(rawSub).trim(), unidad: um || 'UNI',
                         cantidad: libre ? 0 : this.round3(parseFloat(String(row.Cantidad ?? row.cantidad ?? 0).replace(',', '.')) || 0),
                         lote: String(row.Lote || row.lote || '').trim().toUpperCase(),
                         fecha_ingreso: this.excelDate(row.Fecha_Ingreso ?? row.fecha_ingreso)
@@ -3068,16 +3539,18 @@ class WarehouseApp {
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(posRows), 'Inventario_Posiciones');
 
         const rackRows = [];
-        for (let r = 1; r <= this.numRacks; r++) {
+        for (const rk of this.racks) {
+            const r = rk.numero;
             let total = 0, occ = 0;
             this.inventory.forEach(i => { if (i.rack === r) { total++; if (i.estado === 'occupied') occ++; } });
-            rackRows.push({ Rack: `Rack ${r}`, Total_Posiciones: total, Ocupadas: occ, Libres: total - occ, Porcentaje_Ocupacion: total ? parseFloat((occ / total * 100).toFixed(1)) : 0 });
+            rackRows.push({ Rack: `Rack ${r}`, Nombre: rk.nombre || '', Tipo: this.rackType(rk).label, Modulos: rk.modulos, Niveles: rk.niveles, Pos_por_Modulo: rk.pos_modulo, Total_Posiciones: total, Ocupadas: occ, Libres: total - occ, Porcentaje_Ocupacion: total ? parseFloat((occ / total * 100).toFixed(1)) : 0 });
         }
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rackRows), 'Resumen_Rack');
 
         const floorRows = [];
-        for (let r = 1; r <= this.numRacks; r++) {
-            for (let n = 1; n <= this.floors; n++) {
+        for (const rk of this.racks) {
+            const r = rk.numero;
+            for (let n = 1; n <= rk.niveles; n++) {
                 let total = 0, occ = 0;
                 this.inventory.forEach(i => { if (i.rack === r && i.piso === n) { total++; if (i.estado === 'occupied') occ++; } });
                 floorRows.push({ Rack: `Rack ${r}`, Nivel: n, Total: total, Ocupadas: occ, Libres: total - occ, Porcentaje_Ocupacion: total ? parseFloat((occ / total * 100).toFixed(1)) : 0 });
@@ -3087,7 +3560,7 @@ class WarehouseApp {
 
         const skuRows = Array.from(this.catalog.values()).sort((a, b) => a.sku.localeCompare(b.sku)).map(a => {
             const st = this.stockBySku(a.sku);
-            return { SKU: a.sku, Descripcion: a.descripcion, Categoria: a.categoria, Unidad_Medida: a.unidad, Pallets: st.pallets, Cantidad_Total: this.round3(st.qty) };
+            return { SKU: a.sku, Descripcion: a.descripcion, Categoria: a.categoria, Subcategoria: a.subcategoria || '', Unidad_Medida: a.unidad, Pallets: st.pallets, Cantidad_Total: this.round3(st.qty) };
         });
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(skuRows.length ? skuRows : [{ SKU: 'SIN ARTÍCULOS' }]), 'Resumen_SKU');
 
@@ -3113,11 +3586,31 @@ class WarehouseApp {
                 Porcentaje_Pallets: totalOcc ? parseFloat((st.pallets / totalOcc * 100).toFixed(1)) : 0
             });
         });
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(catRows), 'Resumen_Categoria');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(catRows.length ? catRows : [{ Categoria: '(sin stock)' }]), 'Resumen_Categoria');
+
+        const subStats = new Map();
+        this.inventory.forEach(i => {
+            if (i.estado !== 'occupied') return;
+            const key = `${i.categoria || 'SIN CATEGORÍA'}||${i.subcategoria || '(sin subcategoría)'}`;
+            if (!subStats.has(key)) subStats.set(key, { pallets: 0, qty: {}, skus: new Set() });
+            const st = subStats.get(key);
+            st.pallets++;
+            const um = i.unidad || 'UNI';
+            st.qty[um] = (st.qty[um] || 0) + (parseFloat(i.cantidad) || 0);
+            if (i.sku) st.skus.add(i.sku);
+        });
+        const subRows = Array.from(subStats.entries()).sort((x, y) => x[0].localeCompare(y[0])).map(([k, st]) => {
+            const [cat, sub] = k.split('||');
+            return {
+                Categoria: cat, Subcategoria: sub, Pallets: st.pallets, SKUs_Unicos: st.skus.size,
+                Cantidad_UNI: this.round3(st.qty.UNI), Cantidad_Kg: this.round3(st.qty.Kg), Cantidad_Lt: this.round3(st.qty.Lt), Cantidad_Gr: this.round3(st.qty.Gr)
+            };
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subRows.length ? subRows : [{ Categoria: '(sin stock)' }]), 'Resumen_Subcategoria');
 
         const fname = `Reporte_Ebusus_${new Date().toISOString().slice(0, 10)}.xlsx`;
         XLSX.writeFile(wb, fname);
-        this.showToast('Reporte BI exportado (5 hojas).');
+        this.showToast('Reporte BI exportado (6 hojas).');
     }
 
     // =========================================================================
@@ -3231,7 +3724,7 @@ class WarehouseApp {
                 if (!all.length) return this.showToast('No hay movimientos para exportar.', 'error');
                 const rows = all.map(m => ({
                     Fecha: new Date(m.fecha).toLocaleString('es-PE'), Usuario: m.usuario, Nombre: m.nombre, Rol: ROLES[m.rol]?.label || m.rol,
-                    Tipo: m.tipo, Posicion: m.posicion, SKU: m.sku, Descripcion: m.descripcion, Categoria: m.categoria,
+                    Tipo: m.tipo, Posicion: m.posicion, SKU: m.sku, Descripcion: m.descripcion, Categoria: m.categoria, Subcategoria: m.subcategoria || '',
                     Cantidad: m.cantidad === null ? '' : Number(m.cantidad), Unidad_Medida: m.unidad,
                     Saldo_Posicion: m.saldo === null ? '' : Number(m.saldo), Lote: m.lote, Observacion: m.obs
                 }));
@@ -3268,6 +3761,7 @@ class WarehouseApp {
             if (oldItem && currItem) {
                 const changes = [];
                 const oUM = oldItem.unidad || 'UNI', nUM = currItem.unidad || 'UNI';
+                if ((oldItem.subcategoria || '') !== (currItem.subcategoria || '')) changes.push(`Subcategoría: ${oldItem.subcategoria || '—'} → ${currItem.subcategoria || '—'}`);
                 if ((oldItem.categoria || '') !== (currItem.categoria || '')) changes.push(`Categoría: ${oldItem.categoria || '—'} → ${currItem.categoria || '—'}`);
                 if ((oldItem.sku || '') !== (currItem.sku || '')) changes.push(`SKU: ${oldItem.sku || '—'} → ${currItem.sku || '—'}`);
                 if (oUM !== nUM) changes.push(`U.M.: ${oUM} → ${nUM}`);
@@ -3302,7 +3796,7 @@ class WarehouseApp {
         const c = meta.config || {};
         const version = {
             fecha: meta.fecha, operacion: meta.operacion, usuario: meta.usuario,
-            racks: c.num_racks, spaces: c.modulos, floors: c.niveles,
+            racks: c.num_racks, spaces: c.modulos, floors: c.niveles, rackList: c.racks || null,
             inventario: (data.inventario || []).map(r => this.rowToItem(r))
         };
         this.currentCompareIndex = index;
@@ -3311,8 +3805,9 @@ class WarehouseApp {
         document.getElementById('compare-subtitle').innerText =
             `Versión del ${new Date(version.fecha).toLocaleString('es-PE')} (${version.operacion}${version.usuario ? ' · @' + version.usuario : ''}) vs. inventario actual`;
         const note = document.getElementById('compare-racks-note');
-        const vs = `${version.racks}R·${version.spaces}M·${version.floors}N`;
-        const cs = `${this.numRacks}R·${this.spaces}M·${this.floors}N`;
+        const sig = (list) => (list || []).map(r => `R${r.numero}:${r.modulos}×${r.niveles}×${r.pos_modulo}`).join(' ');
+        const vs = version.rackList ? sig(version.rackList) : `${version.racks} racks de ${version.spaces}×${version.floors}`;
+        const cs = sig(this.racks);
         note.innerHTML = vs !== cs
             ? `<i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> Estructura distinta: versión <strong>${vs}</strong>, actual <strong>${cs}</strong>.`
             : 'Usa la mira 3D para inspeccionar físicamente una posición.';
@@ -3351,7 +3846,7 @@ class WarehouseApp {
             tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-400"><i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2 block"></i>${this.currentCompareDiffs.length ? 'No hay posiciones en este filtro.' : 'El inventario actual es idéntico a esta versión.'}</td></tr>`;
             return;
         }
-        const cell = (d) => d ? `<div class="mb-1">${this.categoryBadge(d.categoria)}</div>
+        const cell = (d) => d ? `<div class="mb-1">${this.categoryBadge(d.categoria, d.subcategoria)}</div>
             <div class="font-mono font-bold">${esc(d.sku)} <span class="text-blue-500">(${this.fmtQty(d.cantidad)} ${esc(d.unidad || 'UNI')})</span></div>
             <div class="text-[11px] text-slate-400 truncate max-w-[210px]">${esc(d.descripcion || 'Sin descripción')}</div>
             <div class="text-[10px] font-mono text-slate-400">Lote: ${esc(d.lote || '—')}</div>`
