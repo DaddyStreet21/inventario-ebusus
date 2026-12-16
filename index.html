@@ -555,6 +555,7 @@
                     <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
                         <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border-2 border-dashed border-emerald-500/70 inline-block"></span> Libre</span>
                         <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-500 inline-block"></span> Ocupado (color de su categoría)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded inline-block" style="background:repeating-linear-gradient(135deg,#8b5cf6 0 50%,#f59e0b 50% 100%)"></span> Pallet mixto</span>
                     </div>
                     <p class="text-[11px] text-slate-400">Toca una celda para ver su contenido o registrar un movimiento. El nivel más alto está arriba.</p>
                 </section>
@@ -691,17 +692,12 @@
             <div class="p-6 space-y-4 overflow-y-auto">
                 <!-- Contenido actual -->
                 <div id="pm-current" class="hidden rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 bg-slate-50/70 dark:bg-slate-800/40">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Contenido actual</span>
+                    <div class="flex items-center justify-between mb-2 gap-2">
+                        <span id="pm-cur-title" class="text-[10px] font-bold uppercase text-slate-400 tracking-wider">Contenido actual</span>
                         <span id="pm-cur-cat"></span>
                     </div>
-                    <div class="font-mono font-extrabold text-sm text-slate-800 dark:text-slate-100" id="pm-cur-sku"></div>
-                    <div class="text-xs text-slate-500 dark:text-slate-400" id="pm-cur-desc"></div>
-                    <div class="grid grid-cols-3 gap-2 mt-3 text-[11px]">
-                        <div><div class="text-slate-400">Cantidad</div><div id="pm-cur-qty" class="font-mono font-extrabold text-base text-blue-600 dark:text-blue-400"></div></div>
-                        <div><div class="text-slate-400">Lote</div><div id="pm-cur-lote" class="font-mono font-bold"></div></div>
-                        <div><div class="text-slate-400">Ingreso</div><div id="pm-cur-fecha" class="font-mono font-bold"></div></div>
-                    </div>
+                    <div id="pm-cur-hint" class="hidden text-[11px] text-violet-600 dark:text-violet-300 mb-2"><i class="fa-solid fa-hand-pointer mr-1"></i>Toca el producto que vas a mover o corregir.</div>
+                    <div id="pm-lines" class="space-y-2"></div>
                 </div>
 
                 <div id="pm-free-note" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
@@ -712,9 +708,11 @@
                     <i class="fa-solid fa-eye"></i> Tu perfil es de <strong>solo consulta</strong>: puedes ver la información pero no modificar stock.
                 </div>
 
-                <!-- A. INGRESO (posición libre) -->
+                <!-- A. INGRESO (posición libre, o un producto más en un pallet mixto) -->
+                <button type="button" id="in-add-other" onclick="app.showAddOther()" class="hidden w-full py-2.5 rounded-xl text-xs font-bold border-2 border-dashed border-violet-400/60 text-violet-600 dark:text-violet-300 hover:bg-violet-500/10 transition"><i class="fa-solid fa-layer-group mr-1"></i> Agregar otro producto a esta posición (pallet mixto)</button>
                 <div id="sec-ingreso" class="hidden space-y-3 pt-1">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1.5"><i class="fa-solid fa-arrow-right-to-bracket"></i> Ingreso de pallet</div>
+                    <div id="in-title" class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1.5"><i class="fa-solid fa-arrow-right-to-bracket"></i> Ingreso de pallet</div>
+                    <div id="in-mixed-note" class="hidden text-[11px] rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-700 dark:text-violet-300 p-2.5">Se agrega como una línea más de esta posición. Si eliges un SKU y lote que ya están aquí, la cantidad se suma a esa línea.</div>
                     <div id="in-no-catalog" class="hidden text-xs rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 p-3">
                         No hay artículos en el maestro. <span id="in-no-catalog-msg">Solicita al administrador que los registre.</span>
                     </div>
@@ -752,6 +750,7 @@
                 <!-- B. MOVIMIENTO (posición ocupada) -->
                 <div id="sec-move" class="hidden space-y-3 pt-1">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1.5"><i class="fa-solid fa-right-left"></i> Movimiento de stock</div>
+                    <div id="mv-line-label" class="text-[11px] rounded-lg px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></div>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="mv-btn-add" onclick="app.setMoveType('add')" class="py-2 rounded-xl text-xs font-bold border transition"><i class="fa-solid fa-plus mr-1"></i> Agregar</button>
                         <button type="button" id="mv-btn-sub" onclick="app.setMoveType('sub')" class="py-2 rounded-xl text-xs font-bold border transition"><i class="fa-solid fa-minus mr-1"></i> Descontar</button>
@@ -780,7 +779,8 @@
                         <i class="fa-solid fa-chevron-down text-[10px]"></i>
                     </summary>
                     <div class="p-3.5 pt-1 space-y-3">
-                        <p class="text-[11px] text-slate-500">Corrige directamente los datos de la posición. Queda registrado como <strong>AJUSTE</strong> en el historial.</p>
+                        <p class="text-[11px] text-slate-500">Corrige directamente los datos del producto elegido. Queda registrado como <strong>AJUSTE</strong> en el historial.</p>
+                        <div id="ad-line-label" class="text-[11px] rounded-lg px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></div>
                         <div>
                             <label class="lbl">Artículo (SKU)</label>
                             <input id="ad-article" list="catalog-list" class="inp font-mono font-bold uppercase" oninput="app.onArticlePicked('ad')">
@@ -803,8 +803,9 @@
                                 <input id="ad-fecha" type="date" class="inp">
                             </div>
                         </div>
-                        <div class="flex gap-2">
-                            <button onclick="app.adminSaveEdit()" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 dark:bg-slate-200 dark:hover:bg-white dark:text-slate-900 text-white transition">Guardar ajuste</button>
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="app.adminSaveEdit()" id="ad-save-btn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 dark:bg-slate-200 dark:hover:bg-white dark:text-slate-900 text-white transition disabled:opacity-40">Guardar ajuste</button>
+                            <button onclick="app.adminRemoveLine()" id="ad-remove-line-btn" class="hidden px-3 py-2 rounded-xl text-xs font-bold border border-rose-500 text-rose-600 hover:bg-rose-500/10 transition disabled:opacity-40"><i class="fa-solid fa-minus mr-1"></i> Quitar este producto</button>
                             <button onclick="app.adminFreePosition()" id="ad-free-btn" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition"><i class="fa-solid fa-eraser mr-1"></i> Liberar posición</button>
                         </div>
                     </div>
@@ -1608,6 +1609,9 @@ async function submitChangePassword(event) {
 // =============================================================================
 // APLICACIÓN PRINCIPAL DEL ALMACÉN
 // =============================================================================
+// Marca de categoría para un pallet mixto con productos de distintas categorías
+const MIXTO = '__MIXTO__';
+
 class WarehouseApp {
     constructor() {
         this.numRacks = 3;
@@ -1705,14 +1709,85 @@ class WarehouseApp {
         return all;
     }
 
-    rowToItem(row) {
+    /** Una fila de la tabla stock = una línea (producto + lote) dentro de una posición */
+    rowToLine(row) {
         return {
-            id_posicion: row.id_posicion, rack: row.rack, espacio: row.modulo, piso: row.nivel, posicion: row.posicion,
-            estado: 'occupied', sku: row.sku, descripcion: row.descripcion || '', categoria: row.categoria || '',
+            id: row.id != null ? Number(row.id) : null, sku: row.sku, descripcion: row.descripcion || '', categoria: row.categoria || '',
             subcategoria: row.subcategoria || '',
             unidad: row.unidad || 'UNI', cantidad: Number(row.cantidad) || 0, lote: row.lote || '',
             fecha_ingreso: row.fecha_ingreso || '', actualizado_por: row.actualizado_por || ''
         };
+    }
+
+    rowToItem(row) {
+        const item = { id_posicion: row.id_posicion, rack: row.rack, espacio: row.modulo, piso: row.nivel, posicion: row.posicion };
+        return this.setItemLines(item, [this.rowToLine(row)]);
+    }
+
+    /** Agrupa las filas de stock por posición: varias filas en la misma posición = pallet mixto */
+    groupStockRows(rows) {
+        const map = new Map();
+        (rows || []).forEach(row => {
+            let it = map.get(row.id_posicion);
+            if (!it) {
+                it = { id_posicion: row.id_posicion, rack: row.rack, espacio: row.modulo, piso: row.nivel, posicion: row.posicion, lineas: [] };
+                map.set(row.id_posicion, it);
+            }
+            it.lineas.push(this.rowToLine(row));
+        });
+        map.forEach(it => this.setItemLines(it, it.lineas));
+        return map;
+    }
+
+    /** Llena los campos resumen de la posición a partir de sus líneas */
+    setItemLines(item, lines) {
+        if (!lines || !lines.length) { this.emptyItemFields(item); return item; }
+        lines.sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+        item.lineas = lines;
+        item.estado = 'occupied';
+        item.mixto = lines.length > 1;
+        if (!item.mixto) {
+            const l = lines[0];
+            Object.assign(item, { sku: l.sku, descripcion: l.descripcion, categoria: l.categoria, subcategoria: l.subcategoria,
+                unidad: l.unidad, cantidad: l.cantidad, lote: l.lote, fecha_ingreso: l.fecha_ingreso, actualizado_por: l.actualizado_por });
+            return item;
+        }
+        const uniq = (f) => [...new Set(lines.map(f))];
+        const cats = uniq(l => l.categoria), subs = uniq(l => l.subcategoria), ums = uniq(l => l.unidad);
+        const lotes = uniq(l => l.lote).filter(Boolean), fechas = uniq(l => l.fecha_ingreso).filter(Boolean).sort();
+        Object.assign(item, {
+            sku: `MIXTO · ${lines.length} productos`,
+            descripcion: lines.map(l => l.descripcion || l.sku).join(' + '),
+            categoria: cats.length === 1 ? cats[0] : MIXTO,
+            subcategoria: subs.length === 1 ? subs[0] : '',
+            unidad: ums.length === 1 ? ums[0] : '',
+            cantidad: ums.length === 1 ? this.round3(lines.reduce((acc, l) => acc + l.cantidad, 0)) : 0,
+            lote: lotes.join(', '), fecha_ingreso: fechas[0] || '', actualizado_por: ''
+        });
+        return item;
+    }
+
+    /** Recorre todas las líneas de stock (un pallet mixto aporta varias) */
+    forEachLine(cb) {
+        this.inventory.forEach(item => { if (item.estado === 'occupied') (item.lineas || []).forEach(l => cb(l, item)); });
+    }
+
+    /** Texto corto de las líneas de una posición: "HUM-01 10 Kg + ALG-01 20 Kg" */
+    linesSummary(item, sep = ' + ') {
+        return (item.lineas || []).map(l => `${l.sku} ${this.fmtQty(l.cantidad)} ${l.unidad || 'UNI'}`).join(sep);
+    }
+
+    /** Colores de las categorías presentes en una posición (para pintar un pallet mixto) */
+    lineColors(item) {
+        const cols = [...new Set((item.lineas || []).map(l => this.getCategory(l.categoria)?.css || '#64748b'))];
+        return cols.length ? cols : ['#64748b'];
+    }
+
+    mixedCss(item) {
+        const cols = this.lineColors(item);
+        const seq = cols.length === 1 ? [cols[0], '#ffffff'] : cols;
+        const step = 100 / seq.length;
+        return `repeating-linear-gradient(135deg, ${seq.map((c, i) => `${c} ${(i * step).toFixed(1)}% ${((i + 1) * step).toFixed(1)}%`).join(', ')})`;
     }
 
     structureKey() { return JSON.stringify(this.racks.map(r => [r.numero, r.tipo, r.modulos, r.niveles, r.pos_modulo, r.nombre])); }
@@ -1752,7 +1827,7 @@ class WarehouseApp {
         this.positionsPerSpace = Math.max(1, ...this.racks.map(r => r.pos_modulo));
         this.inventory = new Map();
         this.syncInventoryStructure();
-        stock.forEach(row => { if (this.inventory.has(row.id_posicion)) this.inventory.set(row.id_posicion, this.rowToItem(row)); });
+        this.groupStockRows(stock).forEach((item, id) => { if (this.inventory.has(id)) this.inventory.set(id, item); });
         this.catalog = new Map(arts.map(a => [a.sku, a]));
     }
 
@@ -1928,6 +2003,8 @@ class WarehouseApp {
         if (!this.sharedAssets.materials) return;
         const old = this.sharedAssets.categoryMaterials || {};
         Object.values(old).forEach(mat => mat.dispose());
+        Object.values(this.sharedAssets.mixedMaterials || {}).forEach(mat => { if (mat.map) mat.map.dispose(); mat.dispose(); });
+        this.sharedAssets.mixedMaterials = {};
         this.sharedAssets.categoryMaterials = {};
         this.categories.forEach(c => {
             this.sharedAssets.categoryMaterials[c.key] = new THREE.MeshStandardMaterial({ color: c.hex, roughness: 0.35, metalness: 0.15 });
@@ -1992,6 +2069,7 @@ class WarehouseApp {
     getCategory(key) { return this.categories.find(c => c.key === key) || null; }
 
     categoryBadge(key, sub = '') {
+        if (key === MIXTO) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap inline-flex items-center gap-1 bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30"><i class="fa-solid fa-layer-group"></i>Mixto</span>`;
         const cat = this.getCategory(key);
         const subHtml = sub ? `<span class="ml-1 text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">› ${esc(sub)}</span>` : '';
         if (!cat) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-500/10 text-slate-400 border border-slate-500/20">${key ? esc(key) : 'Sin categoría'}</span>`;
@@ -2001,17 +2079,22 @@ class WarehouseApp {
     matchesSearch(data) {
         if (!this.searchQuery) return true;
         const q = this.normText(this.searchQuery);
-        return [data.id_posicion, data.sku, data.descripcion, data.lote, data.categoria, data.subcategoria].some(v => this.normText(v).includes(q));
+        if (this.normText(data.id_posicion).includes(q)) return true;
+        if (data.mixto && 'MIXTO'.includes(q)) return true;
+        return (data.lineas || []).some(l => [l.sku, l.descripcion, l.lote, l.categoria, l.subcategoria].some(v => this.normText(v).includes(q)));
     }
 
+    /** En un pallet mixto basta con que uno de sus productos cumpla el filtro */
     matchesCategoryFilter(data, catFilter, subFilter = 'all') {
         if (catFilter === 'all') return true;
         if (data.estado !== 'occupied') return false;
-        if (catFilter === '__none__') return !this.getCategory(data.categoria);
-        if (data.categoria !== catFilter) return false;
-        if (subFilter === 'all') return true;
-        if (subFilter === '__none__') return !data.subcategoria;
-        return data.subcategoria === subFilter;
+        return (data.lineas || []).some(l => {
+            if (catFilter === '__none__') return !this.getCategory(l.categoria);
+            if (l.categoria !== catFilter) return false;
+            if (subFilter === 'all') return true;
+            if (subFilter === '__none__') return !l.subcategoria;
+            return l.subcategoria === subFilter;
+        });
     }
 
     filterByCategory(key) {
@@ -2030,6 +2113,7 @@ class WarehouseApp {
         if (this.colorMode === 'category') {
             this.categories.forEach(c => { html += item(c.css, '#e2e8f0', esc(c.key)); });
             html += item('#64748b', '#cbd5e1', 'Sin categoría');
+            html += item('repeating-linear-gradient(135deg,#a78bfa 0 33%,#f59e0b 33% 66%,#ffffff 66% 100%)', '#e2e8f0', 'Pallet mixto');
         } else {
             html += item('#3b82f6', '#93c5fd', 'Ocupado · Posición 1');
             html += item('#f97316', '#fdba74', 'Ocupado · Posición 2');
@@ -2047,6 +2131,8 @@ class WarehouseApp {
         item.unidad = '';
         item.lote = '';
         item.fecha_ingreso = '';
+        item.lineas = [];
+        item.mixto = false;
     }
 
     // =========================================================================
@@ -2091,9 +2177,10 @@ class WarehouseApp {
     }
 
     stockBySku(sku) {
-        let pallets = 0, qty = 0;
-        this.inventory.forEach(i => { if (i.estado === 'occupied' && i.sku === sku) { pallets++; qty += Number(i.cantidad) || 0; } });
-        return { pallets, qty };
+        let qty = 0;
+        const pos = new Set();
+        this.forEachLine((l, i) => { if (l.sku === sku) { pos.add(i.id_posicion); qty += Number(l.cantidad) || 0; } });
+        return { pallets: pos.size, qty };
     }
 
     // =========================================================================
@@ -2119,6 +2206,30 @@ class WarehouseApp {
             };
         }
         return this.sharedAssets.geos[key];
+    }
+
+    /** Material a rayas con los colores de las categorías del pallet mixto (se reutiliza por combinación) */
+    mixedMaterial(item) {
+        const cols = this.lineColors(item);
+        const seq = cols.length === 1 ? [cols[0], '#ffffff'] : cols;
+        const key = seq.join('|');
+        this.sharedAssets.mixedMaterials = this.sharedAssets.mixedMaterials || {};
+        if (!this.sharedAssets.mixedMaterials[key]) {
+            const cv = document.createElement('canvas');
+            cv.width = cv.height = 64;
+            const ctx = cv.getContext('2d');
+            const band = 64 / (seq.length * 2);
+            for (let i = -seq.length * 2; i < seq.length * 4; i++) {
+                ctx.fillStyle = seq[((i % seq.length) + seq.length) % seq.length];
+                ctx.beginPath();
+                ctx.moveTo(i * band, 0); ctx.lineTo((i + 1) * band, 0);
+                ctx.lineTo((i + 1) * band - 64, 64); ctx.lineTo(i * band - 64, 64);
+                ctx.closePath(); ctx.fill();
+            }
+            const tex = new THREE.CanvasTexture(cv);
+            this.sharedAssets.mixedMaterials[key] = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, metalness: 0.1 });
+        }
+        return this.sharedAssets.mixedMaterials[key];
     }
 
     initSharedAssets() {
@@ -2332,7 +2443,8 @@ class WarehouseApp {
             mesh.geometry = g.cargo;
             mesh.position.y = baseY + lift;
             if (this.colorMode === 'category') {
-                mesh.material = this.sharedAssets.categoryMaterials[data.categoria] || this.sharedAssets.materials.catNone;
+                mesh.material = data.mixto ? this.mixedMaterial(data)
+                    : (this.sharedAssets.categoryMaterials[data.categoria] || this.sharedAssets.materials.catNone);
             } else {
                 mesh.material = data.posicion === 1 ? this.sharedAssets.materials.occupiedPos1 : this.sharedAssets.materials.occupiedPos2;
             }
@@ -2411,7 +2523,14 @@ class WarehouseApp {
                 document.getElementById('tooltip-id').innerText = data.id_posicion;
                 const badge = document.getElementById('tooltip-badge');
                 const catEl = document.getElementById('tooltip-cat');
-                if (data.estado === 'occupied') {
+                if (data.estado === 'occupied' && data.mixto) {
+                    badge.innerText = `POS ${data.posicion} · PALLET MIXTO`;
+                    badge.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded bg-violet-500/20 text-violet-300';
+                    catEl.innerHTML = this.categoryBadge(data.categoria, data.subcategoria);
+                    catEl.classList.remove('hidden');
+                    document.getElementById('tooltip-status').innerText = `${data.lineas.length} productos`;
+                    document.getElementById('tooltip-sku').innerText = this.linesSummary(data, ' · ');
+                } else if (data.estado === 'occupied') {
                     badge.innerText = `POS ${data.posicion} · OCUPADO`;
                     badge.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-500/20 text-blue-300';
                     catEl.innerHTML = this.categoryBadge(data.categoria, data.subcategoria);
@@ -2571,13 +2690,11 @@ class WarehouseApp {
         let occupiedCount = 0;
         const qtyByUnit = {};
         const uniqueSkus = new Set();
-        this.inventory.forEach(item => {
-            if (item.estado === 'occupied') {
-                occupiedCount++;
-                const um = item.unidad || 'UNI';
-                qtyByUnit[um] = (qtyByUnit[um] || 0) + (parseFloat(item.cantidad) || 0);
-                if (item.sku) uniqueSkus.add(item.sku);
-            }
+        this.inventory.forEach(item => { if (item.estado === 'occupied') occupiedCount++; });
+        this.forEachLine(l => {
+            const um = l.unidad || 'UNI';
+            qtyByUnit[um] = (qtyByUnit[um] || 0) + (parseFloat(l.cantidad) || 0);
+            if (l.sku) uniqueSkus.add(l.sku);
         });
         const pct = totalCap > 0 ? ((occupiedCount / totalCap) * 100).toFixed(1) : '0.0';
         document.getElementById('stat-total-cap').innerText = totalCap.toLocaleString('es-PE');
@@ -2626,10 +2743,13 @@ class WarehouseApp {
         let totalPallets = 0;
         this.inventory.forEach(item => {
             if (item.estado !== 'occupied') return;
-            const k = this.getCategory(item.categoria) ? item.categoria : '__none__';
-            stats[k].pallets++;
-            const um = item.unidad || 'UNI';
-            stats[k].units[um] = (stats[k].units[um] || 0) + (parseFloat(item.cantidad) || 0);
+            const seen = new Set();
+            item.lineas.forEach(l => {
+                const k = this.getCategory(l.categoria) ? l.categoria : '__none__';
+                if (!seen.has(k)) { stats[k].pallets++; seen.add(k); }   // un pallet mixto cuenta en cada categoría que contiene
+                const um = l.unidad || 'UNI';
+                stats[k].units[um] = (stats[k].units[um] || 0) + (parseFloat(l.cantidad) || 0);
+            });
             totalPallets++;
         });
         const active = document.getElementById('filter-category').value;
@@ -2680,18 +2800,27 @@ class WarehouseApp {
         document.getElementById('drawer-count-badge').innerText = `${filtered.length} posiciones${filtered.length > 200 ? ' (mostrando 200)' : ''}`;
 
         const canMove = this.can('stock.move');
-        tbody.innerHTML = filtered.slice(0, 200).map(item => {
-            const isOcc = item.estado === 'occupied';
-            return `<tr class="hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition">
-                <td class="py-2 px-3 font-mono font-bold text-blue-600 dark:text-blue-400">${item.id_posicion}</td>
-                <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${isOcc ? 'bg-blue-500/15 text-blue-500' : 'bg-emerald-500/15 text-emerald-500'}">${isOcc ? 'Ocupado' : 'Libre'}</span></td>
-                <td class="py-2 px-3">${isOcc ? this.categoryBadge(item.categoria, item.subcategoria) : '<span class="text-slate-400">—</span>'}</td>
-                <td class="py-2 px-3 font-mono font-bold">${esc(item.sku) || '—'}</td>
-                <td class="py-2 px-3 text-slate-600 dark:text-slate-300 truncate max-w-[200px]">${esc(item.descripcion) || '—'}</td>
-                <td class="py-2 px-3 font-mono text-right font-bold">${isOcc ? this.fmtQty(item.cantidad) : 0}</td>
-                <td class="py-2 px-3">${isOcc ? `<span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-mono font-bold" title="${this.unitName(item.unidad)}">${esc(item.unidad || 'UNI')}</span>` : '<span class="text-slate-400">—</span>'}</td>
-                <td class="py-2 px-3 font-mono text-slate-500">${esc(item.lote) || '—'}</td>
-                <td class="py-2 px-3 text-slate-500">${esc(item.fecha_ingreso) || '—'}</td>
+        // Una fila por producto: un pallet mixto ocupa varias filas con la misma ubicación
+        const rows = [];
+        filtered.slice(0, 200).forEach(item => {
+            if (item.estado === 'occupied') item.lineas.forEach((l, ix) => rows.push({ item, l, ix }));
+            else rows.push({ item, l: null, ix: 0 });
+        });
+        tbody.innerHTML = rows.map(({ item, l, ix }) => {
+            const isOcc = !!l;
+            const n = item.lineas?.length || 0;
+            const estado = !isOcc ? ['bg-emerald-500/15 text-emerald-500', 'Libre']
+                : (item.mixto ? ['bg-violet-500/15 text-violet-500', `Mixto ${ix + 1}/${n}`] : ['bg-blue-500/15 text-blue-500', 'Ocupado']);
+            return `<tr class="hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition ${item.mixto && ix > 0 ? 'border-t-0' : ''}">
+                <td class="py-2 px-3 font-mono font-bold ${item.mixto && ix > 0 ? 'text-slate-400' : 'text-blue-600 dark:text-blue-400'}">${item.id_posicion}</td>
+                <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap ${estado[0]}">${estado[1]}</span></td>
+                <td class="py-2 px-3">${isOcc ? this.categoryBadge(l.categoria, l.subcategoria) : '<span class="text-slate-400">—</span>'}</td>
+                <td class="py-2 px-3 font-mono font-bold">${isOcc ? esc(l.sku) : '—'}</td>
+                <td class="py-2 px-3 text-slate-600 dark:text-slate-300 truncate max-w-[200px]">${isOcc ? (esc(l.descripcion) || '—') : '—'}</td>
+                <td class="py-2 px-3 font-mono text-right font-bold">${isOcc ? this.fmtQty(l.cantidad) : 0}</td>
+                <td class="py-2 px-3">${isOcc ? `<span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-mono font-bold" title="${this.unitName(l.unidad)}">${esc(l.unidad || 'UNI')}</span>` : '<span class="text-slate-400">—</span>'}</td>
+                <td class="py-2 px-3 font-mono text-slate-500">${isOcc ? (esc(l.lote) || '—') : '—'}</td>
+                <td class="py-2 px-3 text-slate-500">${isOcc ? (esc(l.fecha_ingreso) || '—') : '—'}</td>
                 <td class="py-2 px-3 text-center whitespace-nowrap space-x-1">
                     <button onclick="app.focusOnPosition('${item.id_posicion}')" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-[11px] transition" title="Ver en 3D"><i class="fa-solid fa-crosshairs"></i></button>
                     <button onclick="app.openModal('${item.id_posicion}')" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-[11px] transition" title="${canMove ? 'Movimiento de stock' : 'Ver detalle'}"><i class="fa-solid ${canMove ? 'fa-pen' : 'fa-eye'}"></i></button>
@@ -2714,26 +2843,25 @@ class WarehouseApp {
         document.getElementById('pm-id').innerText = posId;
         document.getElementById('pm-coords').innerText = `${this.rackLabel(data.rack)} · Módulo ${data.espacio} · Nivel ${data.piso} · Pos ${data.posicion}`;
         const st = document.getElementById('pm-status');
-        st.innerText = isOcc ? 'OCUPADO' : 'LIBRE';
-        st.className = `text-[10px] px-2 py-0.5 rounded font-bold ${isOcc ? 'bg-blue-500/15 text-blue-500' : 'bg-emerald-500/15 text-emerald-600'}`;
+        st.innerText = isOcc ? (data.mixto ? 'PALLET MIXTO' : 'OCUPADO') : 'LIBRE';
+        st.className = `text-[10px] px-2 py-0.5 rounded font-bold ${isOcc ? (data.mixto ? 'bg-violet-500/15 text-violet-600' : 'bg-blue-500/15 text-blue-500') : 'bg-emerald-500/15 text-emerald-600'}`;
 
         document.getElementById('pm-current').classList.toggle('hidden', !isOcc);
         document.getElementById('pm-free-note').classList.toggle('hidden', isOcc);
         document.getElementById('pm-readonly-note').classList.toggle('hidden', canMove);
 
-        if (isOcc) {
-            document.getElementById('pm-cur-cat').innerHTML = this.categoryBadge(data.categoria, data.subcategoria);
-            document.getElementById('pm-cur-sku').innerText = data.sku || 'SIN SKU';
-            document.getElementById('pm-cur-desc').innerText = data.descripcion || 'Sin descripción';
-            document.getElementById('pm-cur-qty').innerText = `${this.fmtQty(data.cantidad)} ${data.unidad || 'UNI'}`;
-            document.getElementById('pm-cur-lote').innerText = data.lote || '—';
-            document.getElementById('pm-cur-fecha').innerText = data.fecha_ingreso || '—';
-        }
+        // Producto elegido: si la posición tiene uno solo, queda elegido; en un pallet mixto lo elige el usuario
+        const lines = data.lineas || [];
+        this.selLineId = lines.length === 1 ? lines[0].id : null;
+        this.renderModalLines();
 
-        // A. Ingreso
+        // A. Ingreso: posición libre, o "agregar otro producto" en una ocupada (pallet mixto)
         const showIngreso = !isOcc && canMove;
         document.getElementById('sec-ingreso').classList.toggle('hidden', !showIngreso);
-        if (showIngreso) {
+        document.getElementById('in-add-other').classList.toggle('hidden', !(isOcc && canMove));
+        document.getElementById('in-mixed-note').classList.add('hidden');
+        document.getElementById('in-title').innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Ingreso de pallet';
+        if (canMove) {
             ['in-article', 'in-qty', 'in-lote', 'in-obs'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('in-fecha').value = new Date().toISOString().split('T')[0];
             document.getElementById('in-no-catalog').classList.toggle('hidden', this.catalog.size > 0);
@@ -2743,32 +2871,101 @@ class WarehouseApp {
             this.onArticlePicked('in');
         }
 
-        // B. Movimiento
-        const showMove = isOcc && canMove;
-        document.getElementById('sec-move').classList.toggle('hidden', !showMove);
-        if (showMove) {
-            document.getElementById('mv-qty').value = '';
-            document.getElementById('mv-obs').value = '';
-            document.getElementById('mv-um').innerText = data.unidad || 'UNI';
-            this.setMoveType('add');
-        }
-
-        // C. Ajuste admin
+        // B. Movimiento y C. Ajuste admin: actúan sobre el producto elegido
+        document.getElementById('sec-move').classList.toggle('hidden', !(isOcc && canMove));
         const adm = document.getElementById('sec-admin');
         adm.classList.toggle('hidden', !(isOcc && canEdit));
         adm.open = false;
-        if (isOcc && canEdit) {
-            document.getElementById('ad-article').value = data.sku || '';
-            document.getElementById('ad-qty').value = data.cantidad || '';
-            document.getElementById('ad-lote').value = data.lote || '';
-            document.getElementById('ad-fecha').value = data.fecha_ingreso || '';
-            this.onArticlePicked('ad');
-        }
+        this.fillLineSections(true);
 
         openModalById('stock-modal');
     }
 
     closeModal() { closeModalById('stock-modal'); }
+
+    selectedLine() {
+        const data = this.inventory.get(document.getElementById('pm-pos').value);
+        return (data?.lineas || []).find(l => l.id === this.selLineId) || null;
+    }
+
+    /** Lista de productos de la posición (una tarjeta por línea) */
+    renderModalLines() {
+        const data = this.inventory.get(document.getElementById('pm-pos').value);
+        if (!data || data.estado !== 'occupied') return;
+        const lines = data.lineas || [];
+        const pick = lines.length > 1 && (this.can('stock.move') || this.can('stock.edit'));
+        document.getElementById('pm-cur-title').innerText = data.mixto ? `Pallet mixto · ${lines.length} productos` : 'Contenido actual';
+        document.getElementById('pm-cur-cat').innerHTML = this.categoryBadge(data.categoria, data.mixto ? '' : data.subcategoria);
+        document.getElementById('pm-cur-hint').classList.toggle('hidden', !(pick && !this.selLineId));
+        document.getElementById('pm-lines').innerHTML = lines.map(l => {
+            const on = pick && l.id === this.selLineId;
+            return `<div ${pick ? `onclick="app.selectLine(${l.id})" role="button"` : ''} class="rounded-xl ${data.mixto ? 'p-2.5 border bg-white dark:bg-slate-900' : ''} ${pick ? 'cursor-pointer' : ''} ${on ? 'border-violet-500 ring-2 ring-violet-500/40' : 'border-slate-200 dark:border-slate-700'} transition">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex items-start gap-2">
+                        ${pick ? `<span class="mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${on ? 'border-violet-500' : 'border-slate-300 dark:border-slate-600'}">${on ? '<span class="w-2 h-2 rounded-full bg-violet-500"></span>' : ''}</span>` : ''}
+                        <div class="min-w-0">
+                            <div class="font-mono font-extrabold text-sm text-slate-800 dark:text-slate-100">${esc(l.sku)}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(l.descripcion) || 'Sin descripción'}</div>
+                            ${data.mixto ? `<div class="mt-1">${this.categoryBadge(l.categoria, l.subcategoria)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="font-mono font-extrabold text-base text-blue-600 dark:text-blue-400 leading-tight">${this.fmtQty(l.cantidad)} <span class="text-[11px]">${esc(l.unidad || 'UNI')}</span></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-2 text-[11px]">
+                    <div><span class="text-slate-400">Lote:</span> <span class="font-mono font-bold">${esc(l.lote) || '—'}</span></div>
+                    <div><span class="text-slate-400">Ingreso:</span> <span class="font-mono font-bold">${esc(l.fecha_ingreso) || '—'}</span></div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    selectLine(id) {
+        this.selLineId = Number(id);
+        this.renderModalLines();
+        this.fillLineSections(false);
+    }
+
+    /** Llena "Movimiento" y "Edición avanzada" con el producto elegido */
+    fillLineSections(reset) {
+        const data = this.inventory.get(document.getElementById('pm-pos').value);
+        if (!data || data.estado !== 'occupied') return;
+        const l = this.selectedLine();
+        const label = l
+            ? `<span class="text-slate-400">Producto:</span> <strong class="font-mono">${esc(l.sku)}</strong>${l.lote ? ` · Lote <span class="font-mono">${esc(l.lote)}</span>` : ''} · saldo <strong class="font-mono">${this.fmtQty(l.cantidad)} ${esc(l.unidad || 'UNI')}</strong>`
+            : '<span class="text-violet-600 dark:text-violet-300 font-bold"><i class="fa-solid fa-arrow-up mr-1"></i>Elige arriba el producto.</span>';
+        ['mv-line-label', 'ad-line-label'].forEach(id => {
+            const el = document.getElementById(id);
+            el.innerHTML = label;
+            el.classList.toggle('hidden', !data.mixto);
+        });
+        if (reset) {
+            document.getElementById('mv-qty').value = '';
+            document.getElementById('mv-obs').value = '';
+            this.moveType = 'add';
+        }
+        document.getElementById('mv-um').innerText = l ? (l.unidad || 'UNI') : '';
+        this.setMoveType(this.moveType || 'add');
+        document.getElementById('ad-article').value = l ? l.sku : '';
+        document.getElementById('ad-qty').value = l ? l.cantidad : '';
+        document.getElementById('ad-lote').value = l ? l.lote : '';
+        document.getElementById('ad-fecha').value = l ? l.fecha_ingreso : '';
+        this.onArticlePicked('ad');
+        document.getElementById('ad-save-btn').disabled = !l;
+        const rm = document.getElementById('ad-remove-line-btn');
+        rm.classList.toggle('hidden', !data.mixto);
+        rm.disabled = !l;
+        document.getElementById('ad-free-btn').innerHTML = `<i class="fa-solid fa-eraser mr-1"></i> ${data.mixto ? 'Liberar toda la posición' : 'Liberar posición'}`;
+    }
+
+    showAddOther() {
+        document.getElementById('in-add-other').classList.add('hidden');
+        document.getElementById('sec-ingreso').classList.remove('hidden');
+        document.getElementById('in-mixed-note').classList.remove('hidden');
+        document.getElementById('in-title').innerHTML = '<i class="fa-solid fa-layer-group"></i> Agregar otro producto (pallet mixto)';
+        setTimeout(() => document.getElementById('in-article').focus(), 50);
+    }
 
     onArticlePicked(prefix) {
         const input = document.getElementById(`${prefix}-article`);
@@ -2794,12 +2991,13 @@ class WarehouseApp {
         if (!art) return this.showToast('Elige un artículo registrado en el maestro.', 'error');
         const qty = this.round3(parseFloat(document.getElementById('in-qty').value));
         if (!(qty > 0)) return this.showToast('Ingresa una cantidad mayor a 0.', 'error');
+        const wasOcc = this.inventory.get(posId)?.estado === 'occupied';
         const res = await this.rpc('fn_ingreso', {
             p_pos: posId, p_sku: art.sku, p_cant: qty,
             p_lote: document.getElementById('in-lote').value.trim().toUpperCase(),
             p_fecha: document.getElementById('in-fecha').value || null,
             p_obs: document.getElementById('in-obs').value.trim()
-        }, `Ingreso registrado en ${posId}.`);
+        }, wasOcc ? `${art.sku} agregado a ${posId} (pallet mixto).` : `Ingreso registrado en ${posId}.`);
         if (res.ok) this.closeModal();
     }
 
@@ -2819,11 +3017,20 @@ class WarehouseApp {
         const posId = document.getElementById('pm-pos').value;
         const data = this.inventory.get(posId);
         if (!data) return;
-        const cur = Number(data.cantidad) || 0;
-        const q = this.round3(parseFloat(document.getElementById('mv-qty').value) || 0);
-        const um = data.unidad || 'UNI';
         const prev = document.getElementById('mv-preview');
         const btn = document.getElementById('mv-submit');
+        const line = this.selectedLine();
+        btn.disabled = !line;
+        btn.classList.toggle('opacity-40', !line);
+        if (!line) {
+            prev.innerHTML = 'Elige arriba el producto que vas a mover.';
+            btn.innerHTML = 'Registrar';
+            return;
+        }
+        const cur = Number(line.cantidad) || 0;
+        const q = this.round3(parseFloat(document.getElementById('mv-qty').value) || 0);
+        const um = line.unidad || 'UNI';
+        const libre = data.mixto ? `<span class="text-amber-600 font-bold">${esc(line.sku)} sale de la posición</span>` : '<span class="text-amber-600 font-bold">la posición quedará LIBRE</span>';
         if (this.moveType === 'add') {
             prev.innerHTML = `Saldo: ${this.fmtQty(cur)} + ${this.fmtQty(q)} = <strong>${this.fmtQty(cur + q)} ${um}</strong>`;
             btn.innerHTML = '<i class="fa-solid fa-plus mr-1"></i> Registrar ingreso adicional';
@@ -2832,11 +3039,11 @@ class WarehouseApp {
             if (res < 0) {
                 prev.innerHTML = `<span class="text-rose-500 font-bold">No puedes descontar más de lo disponible (${this.fmtQty(cur)} ${um}).</span>`;
             } else if (res === 0 && q > 0) {
-                prev.innerHTML = `Saldo: ${this.fmtQty(cur)} − ${this.fmtQty(q)} = <strong>0 ${um}</strong> → <span class="text-amber-600 font-bold">la posición quedará LIBRE</span>`;
+                prev.innerHTML = `Saldo: ${this.fmtQty(cur)} − ${this.fmtQty(q)} = <strong>0 ${um}</strong> → ${libre}`;
             } else {
                 prev.innerHTML = `Saldo: ${this.fmtQty(cur)} − ${this.fmtQty(q)} = <strong>${this.fmtQty(res)} ${um}</strong>`;
             }
-            btn.innerHTML = res === 0 && q > 0 ? '<i class="fa-solid fa-box-open mr-1"></i> Descontar todo y liberar' : '<i class="fa-solid fa-minus mr-1"></i> Registrar salida';
+            btn.innerHTML = res === 0 && q > 0 ? `<i class="fa-solid fa-box-open mr-1"></i> ${data.mixto ? 'Descontar todo este producto' : 'Descontar todo y liberar'}` : '<i class="fa-solid fa-minus mr-1"></i> Registrar salida';
         }
     }
 
@@ -2845,34 +3052,57 @@ class WarehouseApp {
         const posId = document.getElementById('pm-pos').value;
         const data = this.inventory.get(posId);
         if (!data || data.estado !== 'occupied') return;
+        const line = this.selectedLine();
+        if (!line) return this.showToast('Es un pallet mixto: elige primero qué producto vas a mover.', 'error');
         const q = this.round3(parseFloat(document.getElementById('mv-qty').value));
         if (!(q > 0)) return this.showToast('Ingresa una cantidad mayor a 0.', 'error');
-        const um = data.unidad || 'UNI';
-        if (this.moveType === 'sub' && q > data.cantidad) return this.showToast(`No puedes descontar más de ${this.fmtQty(data.cantidad)} ${um}.`, 'error');
+        const um = line.unidad || 'UNI';
+        if (this.moveType === 'sub' && q > line.cantidad) return this.showToast(`No puedes descontar más de ${this.fmtQty(line.cantidad)} ${um} de ${line.sku}.`, 'error');
         const res = await this.rpc('fn_movimiento', {
-            p_pos: posId, p_tipo: this.moveType, p_cant: q, p_obs: document.getElementById('mv-obs').value.trim()
+            p_pos: posId, p_tipo: this.moveType, p_cant: q, p_obs: document.getElementById('mv-obs').value.trim(), p_linea: line.id
         });
         if (!res.ok) return;
         const saldo = Number(res.data);
+        const quien = data.mixto ? `de ${line.sku} en ${posId}` : `en ${posId}`;
         this.showToast(this.moveType === 'add'
-            ? `Se agregaron ${this.fmtQty(q)} ${um} en ${posId} (saldo ${this.fmtQty(saldo)}).`
-            : (saldo === 0 ? `Salida total registrada. ${posId} quedó libre.` : `Se descontaron ${this.fmtQty(q)} ${um} en ${posId} (saldo ${this.fmtQty(saldo)}).`));
+            ? `Se agregaron ${this.fmtQty(q)} ${um} ${quien} (saldo ${this.fmtQty(saldo)}).`
+            : (saldo === 0 ? (data.mixto ? `Salida total de ${line.sku}. Sigue el resto del pallet en ${posId}.` : `Salida total registrada. ${posId} quedó libre.`)
+                           : `Se descontaron ${this.fmtQty(q)} ${um} ${quien} (saldo ${this.fmtQty(saldo)}).`));
         this.closeModal();
     }
 
     async adminSaveEdit() {
         if (!this.can('stock.edit')) return this.deny();
         const posId = document.getElementById('pm-pos').value;
+        const line = this.selectedLine();
+        if (!line) return this.showToast('Elige arriba el producto que vas a corregir.', 'error');
         const art = this.findArticle(document.getElementById('ad-article').value);
         if (!art) return this.showToast('Elige un artículo registrado en el maestro.', 'error');
         const qty = this.round3(parseFloat(document.getElementById('ad-qty').value));
-        if (!(qty > 0)) return this.showToast('La cantidad debe ser mayor a 0. Para vaciar usa "Liberar posición".', 'error');
+        if (!(qty > 0)) return this.showToast('La cantidad debe ser mayor a 0. Para quitarlo usa "Quitar este producto" o "Liberar posición".', 'error');
         const res = await this.rpc('fn_ajuste', {
             p_pos: posId, p_sku: art.sku, p_cant: qty,
             p_lote: document.getElementById('ad-lote').value.trim().toUpperCase(),
-            p_fecha: document.getElementById('ad-fecha').value || null
+            p_fecha: document.getElementById('ad-fecha').value || null,
+            p_linea: line.id
         }, `Ajuste guardado en ${posId}.`);
         if (res.ok) this.closeModal();
+    }
+
+    adminRemoveLine() {
+        if (!this.can('stock.edit')) return this.deny();
+        const posId = document.getElementById('pm-pos').value;
+        const line = this.selectedLine();
+        if (!line) return this.showToast('Elige arriba el producto que vas a quitar.', 'error');
+        this.askConfirm({
+            title: `¿Quitar ${line.sku} de ${posId}?`,
+            msg: `Se eliminará ${line.sku} (${this.fmtQty(line.cantidad)} ${line.unidad}${line.lote ? ', lote ' + line.lote : ''}) de esta posición. Los demás productos del pallet se quedan.`,
+            okText: 'Sí, quitar',
+            onOk: async () => {
+                const res = await this.rpc('fn_liberar', { p_pos: posId, p_linea: line.id }, `${line.sku} quitado de ${posId}.`);
+                if (res.ok) this.closeModal();
+            }
+        });
     }
 
     adminFreePosition() {
@@ -2882,7 +3112,9 @@ class WarehouseApp {
         if (!data || data.estado !== 'occupied') return;
         this.askConfirm({
             title: `¿Liberar ${posId}?`,
-            msg: `Se eliminará el registro de ${data.sku} (${this.fmtQty(data.cantidad)} ${data.unidad}) de esta posición.`,
+            msg: data.mixto
+                ? `Se eliminarán los ${data.lineas.length} productos de esta posición: ${this.linesSummary(data)}.`
+                : `Se eliminará el registro de ${data.sku} (${this.fmtQty(data.cantidad)} ${data.unidad}) de esta posición.`,
             okText: 'Sí, liberar',
             onOk: async () => {
                 const res = await this.rpc('fn_liberar', { p_pos: posId }, `${posId} liberada.`);
@@ -3638,19 +3870,23 @@ class WarehouseApp {
     // =========================================================================
     // 10. EXCEL: PLANTILLA, IMPORTACIÓN Y REPORTE BI
     // =========================================================================
-    positionRow(item, emptyQty = 0) {
-        return {
-            ID_Posicion: item.id_posicion, Rack: item.rack, Modulo: item.espacio, Nivel: item.piso, Posicion: item.posicion,
-            Estado: item.estado, Categoria: item.categoria || '', Subcategoria: item.subcategoria || '', SKU: item.sku || '', Descripcion: item.descripcion || '',
-            Cantidad: item.estado === 'occupied' ? item.cantidad : emptyQty, Unidad_Medida: item.unidad || '',
-            Lote: item.lote || '', Fecha_Ingreso: item.fecha_ingreso || ''
-        };
+    /** Filas de Excel de una posición: una por producto (un pallet mixto repite el ID_Posicion) */
+    positionRows(item, emptyQty = 0) {
+        const base = { ID_Posicion: item.id_posicion, Rack: item.rack, Modulo: item.espacio, Nivel: item.piso, Posicion: item.posicion, Estado: item.estado };
+        if (item.estado !== 'occupied') {
+            return [{ ...base, Categoria: '', Subcategoria: '', SKU: '', Descripcion: '', Cantidad: emptyQty, Unidad_Medida: '', Lote: '', Fecha_Ingreso: '', Pallet_Mixto: '' }];
+        }
+        return item.lineas.map(l => ({
+            ...base, Categoria: l.categoria || '', Subcategoria: l.subcategoria || '', SKU: l.sku || '', Descripcion: l.descripcion || '',
+            Cantidad: l.cantidad, Unidad_Medida: l.unidad || '', Lote: l.lote || '', Fecha_Ingreso: l.fecha_ingreso || '',
+            Pallet_Mixto: item.mixto ? 'SÍ' : ''
+        }));
     }
 
     downloadTemplate() {
         if (!this.can('stock.import')) return this.deny();
         const rows = [];
-        this.inventory.forEach(item => rows.push(this.positionRow(item, '')));
+        this.inventory.forEach(item => rows.push(...this.positionRows(item, '')));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Plantilla_Inventario');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Array.from(this.catalog.values()).map(a => ({ SKU: a.sku, Descripcion: a.descripcion, Categoria: a.categoria, Subcategoria: a.subcategoria || '', Unidad_Medida: a.unidad }))), 'Maestro_Articulos');
@@ -3664,7 +3900,8 @@ class WarehouseApp {
             { Campo: 'Categoria', Valores_validos: this.categories.map(c => c.key).join(' · ') || '(crea categorías primero)', Nota: 'Ver hoja Categorias_Validas. Se acepta sin tilde ni mayúsculas' },
             { Campo: 'Subcategoria', Valores_validos: 'Debe pertenecer a la categoría de la fila', Nota: 'Opcional. Ver hoja Categorias_Validas' },
             { Campo: 'Unidad_Medida', Valores_validos: 'UNI · Kg · Lt · Gr', Nota: 'Se acepta UND, KILOS, L, LITROS, G, GRAMOS' },
-            { Campo: 'SKU', Valores_validos: 'Si no existe en el maestro, se crea al importar', Nota: 'Usa Categoria y Unidad_Medida de la fila' }
+            { Campo: 'SKU', Valores_validos: 'Si no existe en el maestro, se crea al importar', Nota: 'Usa Categoria y Unidad_Medida de la fila' },
+            { Campo: 'Pallet mixto', Valores_validos: 'Repite el mismo ID_Posicion en varias filas, una por producto y lote', Nota: 'Cada posición del archivo se reemplaza por todas sus filas. La columna Pallet_Mixto es solo informativa' }
         ]), 'Instrucciones');
         XLSX.writeFile(wb, `Plantilla_Ebusus_${this.numRacks}_Racks.xlsx`);
         this.showToast('Plantilla Excel descargada.');
@@ -3717,7 +3954,7 @@ class WarehouseApp {
             if (r.fuera) warns.push(`${r.fuera} filas con posiciones fuera de la estructura actual`);
             if (badCat) warns.push(`${badCat} artículos nuevos con categoría no reconocida`);
             if (badUM) warns.push(`${badUM} artículos nuevos con unidad no reconocida (UNI)`);
-            this.showToast(`Importación: ${r.ocupadas || 0} posiciones ocupadas, ${r.libres || 0} libres${r.nuevos ? `, ${r.nuevos} artículos nuevos` : ''}.${warns.length ? ' Ojo: ' + warns.join('; ') + '.' : ''}`, warns.length ? 'error' : 'success');
+            this.showToast(`Importación: ${r.ocupadas || 0} posiciones ocupadas${r.mixtas ? ` (${r.mixtas} mixtas)` : ''}, ${r.libres || 0} libres${r.nuevos ? `, ${r.nuevos} artículos nuevos` : ''}.${warns.length ? ' Ojo: ' + warns.join('; ') + '.' : ''}`, warns.length ? 'error' : 'success');
         };
         reader.readAsArrayBuffer(file);
     }
@@ -3741,7 +3978,7 @@ class WarehouseApp {
         if (!this.can('export')) return this.deny();
         const wb = XLSX.utils.book_new();
         const posRows = [];
-        this.inventory.forEach(item => posRows.push(this.positionRow(item)));
+        this.inventory.forEach(item => posRows.push(...this.positionRows(item)));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(posRows), 'Inventario_Posiciones');
 
         const rackRows = [];
@@ -3771,17 +4008,17 @@ class WarehouseApp {
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(skuRows.length ? skuRows : [{ SKU: 'SIN ARTÍCULOS' }]), 'Resumen_SKU');
 
         const catStats = new Map();
-        [...this.categories.map(c => c.key), 'SIN CATEGORÍA'].forEach(k => catStats.set(k, { pallets: 0, qty: {}, skus: new Set() }));
+        [...this.categories.map(c => c.key), 'SIN CATEGORÍA'].forEach(k => catStats.set(k, { pallets: 0, pos: new Set(), qty: {}, skus: new Set() }));
         let totalOcc = 0;
-        this.inventory.forEach(i => {
-            if (i.estado !== 'occupied') return;
-            const k = this.getCategory(i.categoria) ? i.categoria : 'SIN CATEGORÍA';
+        this.inventory.forEach(i => { if (i.estado === 'occupied') totalOcc++; });
+        this.forEachLine((l, i) => {
+            const k = this.getCategory(l.categoria) ? l.categoria : 'SIN CATEGORÍA';
             const st = catStats.get(k);
-            st.pallets++;
-            const um = i.unidad || 'UNI';
-            st.qty[um] = (st.qty[um] || 0) + (parseFloat(i.cantidad) || 0);
-            if (i.sku) st.skus.add(i.sku);
-            totalOcc++;
+            st.pos.add(i.id_posicion);
+            st.pallets = st.pos.size;   // un pallet mixto cuenta en cada categoría que contiene
+            const um = l.unidad || 'UNI';
+            st.qty[um] = (st.qty[um] || 0) + (parseFloat(l.cantidad) || 0);
+            if (l.sku) st.skus.add(l.sku);
         });
         const catRows = [];
         catStats.forEach((st, k) => {
@@ -3795,15 +4032,15 @@ class WarehouseApp {
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(catRows.length ? catRows : [{ Categoria: '(sin stock)' }]), 'Resumen_Categoria');
 
         const subStats = new Map();
-        this.inventory.forEach(i => {
-            if (i.estado !== 'occupied') return;
-            const key = `${i.categoria || 'SIN CATEGORÍA'}||${i.subcategoria || '(sin subcategoría)'}`;
-            if (!subStats.has(key)) subStats.set(key, { pallets: 0, qty: {}, skus: new Set() });
+        this.forEachLine((l, i) => {
+            const key = `${l.categoria || 'SIN CATEGORÍA'}||${l.subcategoria || '(sin subcategoría)'}`;
+            if (!subStats.has(key)) subStats.set(key, { pallets: 0, pos: new Set(), qty: {}, skus: new Set() });
             const st = subStats.get(key);
-            st.pallets++;
-            const um = i.unidad || 'UNI';
-            st.qty[um] = (st.qty[um] || 0) + (parseFloat(i.cantidad) || 0);
-            if (i.sku) st.skus.add(i.sku);
+            st.pos.add(i.id_posicion);
+            st.pallets = st.pos.size;
+            const um = l.unidad || 'UNI';
+            st.qty[um] = (st.qty[um] || 0) + (parseFloat(l.cantidad) || 0);
+            if (l.sku) st.skus.add(l.sku);
         });
         const subRows = Array.from(subStats.entries()).sort((x, y) => x[0].localeCompare(y[0])).map(([k, st]) => {
             const [cat, sub] = k.split('||');
@@ -3953,8 +4190,7 @@ class WarehouseApp {
     }
 
     computeVersionDiff(version) {
-        const oldMap = new Map();
-        (version.inventario || []).forEach(i => oldMap.set(i.id_posicion, i));
+        const oldMap = version.inventarioMap || new Map();
         const ids = new Set([...oldMap.keys()]);
         this.inventory.forEach((i, id) => { if (i.estado === 'occupied') ids.add(id); });
         const diffs = [];
@@ -3964,7 +4200,27 @@ class WarehouseApp {
             const currItem = (cur && cur.estado === 'occupied') ? cur : null;
             const exists = !!cur;
             const rack = parseInt(posId.slice(1)) || 0;
-            if (oldItem && currItem) {
+            if (oldItem && currItem && (oldItem.mixto || currItem.mixto)) {
+                // Pallet mixto: se compara producto por producto (SKU + lote)
+                const key = (l) => `${l.sku}|${l.lote || ''}`;
+                const om = new Map(oldItem.lineas.map(l => [key(l), l])), nm = new Map(currItem.lineas.map(l => [key(l), l]));
+                const changes = [], delta = {};
+                const add = (um, v) => { if (v) delta[um || 'UNI'] = this.round3((delta[um || 'UNI'] || 0) + v); };
+                om.forEach((o, k) => {
+                    const n = nm.get(k);
+                    if (!n) { changes.push(`Salió ${o.sku} (${this.fmtQty(o.cantidad)} ${o.unidad || 'UNI'})`); add(o.unidad, -o.cantidad); return; }
+                    if (Number(o.cantidad) !== Number(n.cantidad) || (o.unidad || 'UNI') !== (n.unidad || 'UNI')) {
+                        changes.push(`${n.sku}: ${this.fmtQty(o.cantidad)} → ${this.fmtQty(n.cantidad)} ${n.unidad || 'UNI'}`);
+                        add(o.unidad, -o.cantidad); add(n.unidad, n.cantidad);
+                    }
+                    if ((o.categoria || '') !== (n.categoria || '')) changes.push(`${n.sku} categoría: ${o.categoria || '—'} → ${n.categoria || '—'}`);
+                });
+                nm.forEach((n, k) => { if (!om.has(k)) { changes.push(`Entró ${n.sku} (${this.fmtQty(n.cantidad)} ${n.unidad || 'UNI'})`); add(n.unidad, n.cantidad); } });
+                if (changes.length) {
+                    diffs.push({ id_posicion: posId, rack, type: 'modified', typeLabel: 'Modificado', oldData: oldItem, newData: currItem,
+                        deltaByUnit: delta, auditNotes: changes.join(' · ') });
+                }
+            } else if (oldItem && currItem) {
                 const changes = [];
                 const oUM = oldItem.unidad || 'UNI', nUM = currItem.unidad || 'UNI';
                 if ((oldItem.subcategoria || '') !== (currItem.subcategoria || '')) changes.push(`Subcategoría: ${oldItem.subcategoria || '—'} → ${currItem.subcategoria || '—'}`);
@@ -3983,15 +4239,21 @@ class WarehouseApp {
                 }
             } else if (!oldItem && currItem) {
                 diffs.push({ id_posicion: posId, rack, type: 'added', typeLabel: 'Nuevo Ingreso', oldData: null, newData: currItem,
-                    deltaByUnit: { [currItem.unidad || 'UNI']: Number(currItem.cantidad || 0) },
-                    auditNotes: `Ubicación asignada con ${currItem.sku} (${this.fmtQty(currItem.cantidad)} ${currItem.unidad || 'UNI'})` });
+                    deltaByUnit: this.unitTotals(currItem, 1),
+                    auditNotes: `Ubicación asignada con ${this.linesSummary(currItem)}` });
             } else if (oldItem && !currItem) {
                 diffs.push({ id_posicion: posId, rack, type: 'removed', typeLabel: exists ? 'Liberado / Salida' : 'Salida (posición retirada)', oldData: oldItem, newData: null,
-                    deltaByUnit: { [oldItem.unidad || 'UNI']: -Number(oldItem.cantidad || 0) },
-                    auditNotes: `Se retiró ${oldItem.sku} (${this.fmtQty(oldItem.cantidad)} ${oldItem.unidad || 'UNI'})` });
+                    deltaByUnit: this.unitTotals(oldItem, -1),
+                    auditNotes: `Se retiró ${this.linesSummary(oldItem)}` });
             }
         });
         return diffs;
+    }
+
+    unitTotals(item, sign) {
+        const t = {};
+        (item.lineas || []).forEach(l => { const um = l.unidad || 'UNI'; t[um] = this.round3((t[um] || 0) + sign * Number(l.cantidad || 0)); });
+        return t;
     }
 
     async openCompareHistory(index) {
@@ -4003,7 +4265,7 @@ class WarehouseApp {
         const version = {
             fecha: meta.fecha, operacion: meta.operacion, usuario: meta.usuario,
             racks: c.num_racks, spaces: c.modulos, floors: c.niveles, rackList: c.racks || null,
-            inventario: (data.inventario || []).map(r => this.rowToItem(r))
+            inventarioMap: this.groupStockRows(data.inventario || [])
         };
         this.currentCompareIndex = index;
         this.compareFilter = 'all';
@@ -4052,7 +4314,9 @@ class WarehouseApp {
             tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-slate-400"><i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2 block"></i>${this.currentCompareDiffs.length ? 'No hay posiciones en este filtro.' : 'El inventario actual es idéntico a esta versión.'}</td></tr>`;
             return;
         }
-        const cell = (d) => d ? `<div class="mb-1">${this.categoryBadge(d.categoria, d.subcategoria)}</div>
+        const cell = (d) => (d && d.mixto) ? `<div class="mb-1">${this.categoryBadge(MIXTO)}</div>` + d.lineas.map(l =>
+            `<div class="font-mono font-bold text-[11px]">${esc(l.sku)} <span class="text-blue-500">(${this.fmtQty(l.cantidad)} ${esc(l.unidad || 'UNI')})</span>${l.lote ? ` <span class="text-slate-400 font-normal">L:${esc(l.lote)}</span>` : ''}</div>`).join('')
+            : d ? `<div class="mb-1">${this.categoryBadge(d.categoria, d.subcategoria)}</div>
             <div class="font-mono font-bold">${esc(d.sku)} <span class="text-blue-500">(${this.fmtQty(d.cantidad)} ${esc(d.unidad || 'UNI')})</span></div>
             <div class="text-[11px] text-slate-400 truncate max-w-[210px]">${esc(d.descripcion || 'Sin descripción')}</div>
             <div class="text-[10px] font-mono text-slate-400">Lote: ${esc(d.lote || '—')}</div>`
@@ -4081,8 +4345,8 @@ class WarehouseApp {
         if (!this.currentCompareDiffs.length) return this.showToast('No hay diferencias para exportar.', 'error');
         const rows = this.currentCompareDiffs.map(d => ({
             ID_Posicion: d.id_posicion, Tipo_Cambio: d.typeLabel,
-            Categoria_Anterior: d.oldData?.categoria || '', SKU_Anterior: d.oldData?.sku || '', Cantidad_Anterior: d.oldData?.cantidad ?? 0, UM_Anterior: d.oldData ? (d.oldData.unidad || 'UNI') : '', Lote_Anterior: d.oldData?.lote || '',
-            Categoria_Actual: d.newData?.categoria || '', SKU_Actual: d.newData?.sku || '', Cantidad_Actual: d.newData?.cantidad ?? 0, UM_Actual: d.newData ? (d.newData.unidad || 'UNI') : '', Lote_Actual: d.newData?.lote || '',
+            Categoria_Anterior: d.oldData?.mixto ? 'MIXTO' : (d.oldData?.categoria || ''), SKU_Anterior: d.oldData?.mixto ? this.linesSummary(d.oldData) : (d.oldData?.sku || ''), Cantidad_Anterior: d.oldData?.mixto ? '' : (d.oldData?.cantidad ?? 0), UM_Anterior: d.oldData ? (d.oldData.unidad || 'UNI') : '', Lote_Anterior: d.oldData?.lote || '',
+            Categoria_Actual: d.newData?.mixto ? 'MIXTO' : (d.newData?.categoria || ''), SKU_Actual: d.newData?.mixto ? this.linesSummary(d.newData) : (d.newData?.sku || ''), Cantidad_Actual: d.newData?.mixto ? '' : (d.newData?.cantidad ?? 0), UM_Actual: d.newData ? (d.newData.unidad || 'UNI') : '', Lote_Actual: d.newData?.lote || '',
             Diferencia_Cantidad: this.fmtByUnit(d.deltaByUnit || {}, true), Detalle_Auditoria: d.auditNotes
         }));
         const wb = XLSX.utils.book_new();
@@ -4186,7 +4450,13 @@ class WarehouseApp {
                 ${occ ? this.categoryBadge(item.categoria) : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-600">LIBRE</span>'}
             </div>
             <div class="text-[11px] text-slate-400 mt-0.5">${esc(this.rackLabel(item.rack))} · Mód ${item.espacio} · Nivel ${item.piso} · Pos ${item.posicion}</div>
-            ${occ ? `<div class="flex items-end justify-between gap-3 mt-2">
+            ${occ && item.mixto ? `<div class="mt-2 text-[11px] font-bold text-violet-600 dark:text-violet-300"><i class="fa-solid fa-layer-group mr-1"></i>Pallet mixto · ${item.lineas.length} productos</div>` +
+                item.lineas.map(l => `<div class="flex items-center justify-between gap-3 mt-1.5">
+                    <div class="min-w-0"><div class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${esc(l.sku)}</div>
+                    <div class="text-xs text-slate-500 truncate">${esc(l.descripcion) || '—'}${l.lote ? ' · Lote ' + esc(l.lote) : ''}</div></div>
+                    <div class="text-right shrink-0 font-mono font-extrabold text-slate-900 dark:text-white">${this.fmtQty(l.cantidad)} <span class="text-[10px] text-slate-400">${esc(l.unidad || 'UNI')}</span></div>
+                </div>`).join('')
+            : occ ? `<div class="flex items-end justify-between gap-3 mt-2">
                 <div class="min-w-0"><div class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${esc(item.sku)}</div>
                 <div class="text-xs text-slate-500 truncate">${esc(item.descripcion) || '—'}${item.lote ? ' · Lote ' + esc(item.lote) : ''}</div></div>
                 <div class="text-right shrink-0"><div class="font-mono font-extrabold text-lg text-slate-900 dark:text-white leading-none">${this.fmtQty(item.cantidad)}</div><div class="text-[10px] font-mono text-slate-400">${esc(item.unidad || 'UNI')}</div></div>
@@ -4201,13 +4471,19 @@ class WarehouseApp {
         if (!q) { box.innerHTML = ''; recent.classList.remove('hidden'); return; }
         recent.classList.add('hidden');
         const list = [];
+        const total = {};
+        const lineHit = (l) => [l.sku, l.descripcion, l.lote, l.categoria, l.subcategoria].some(v => this.normText(v).includes(q));
         this.inventory.forEach(i => {
             if (i.estado === 'occupied') {
-                if ([i.id_posicion, i.sku, i.descripcion, i.lote, i.categoria, i.subcategoria].some(v => this.normText(v).includes(q))) list.push(i);
+                const byPos = this.normText(i.id_posicion).includes(q);
+                const hits = i.lineas.filter(l => byPos || lineHit(l));
+                if (!hits.length) return;
+                list.push(i);
+                // El total suma solo los productos buscados (en un pallet mixto, no los demás)
+                hits.forEach(l => { const um = l.unidad || 'UNI'; total[um] = (total[um] || 0) + Number(l.cantidad); });
             } else if (this.normText(i.id_posicion) === q) list.push(i);
         });
         if (!list.length) { box.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Sin resultados.</div>'; return; }
-        const total = list.reduce((acc, i) => { if (i.estado === 'occupied') { const um = i.unidad || 'UNI'; acc[um] = (acc[um] || 0) + Number(i.cantidad); } return acc; }, {});
         box.innerHTML = `<div class="text-[11px] text-slate-500 px-1">${list.length} ubicación(es)${list.some(i => i.estado === 'occupied') ? ' · Total: <strong class="font-mono">' + this.fmtByUnit(total) + '</strong>' : ''}</div>` +
             list.slice(0, 40).map(i => this.positionCard(i)).join('') +
             (list.length > 40 ? '<div class="text-center text-xs text-slate-400 py-2">Mostrando 40. Escribe más para afinar la búsqueda.</div>' : '');
@@ -4272,10 +4548,10 @@ class WarehouseApp {
                     const it = this.inventory.get(id);
                     const isOcc = it && it.estado === 'occupied';
                     const cat = isOcc ? this.getCategory(it.categoria) : null;
-                    const style = isOcc ? `background:${cat ? cat.css : '#64748b'}` : '';
+                    const style = !isOcc ? '' : (it.mixto ? `background:${this.mixedCss(it)}` : `background:${cat ? cat.css : '#64748b'}`);
                     const cls = isOcc ? 'shadow-sm' : 'border-2 border-dashed border-emerald-500/50 bg-emerald-500/5';
                     const gap = (p === rk.pos_modulo && mm < rk.modulos) ? 'margin-right:5px' : '';
-                    html += `<td style="padding:0;${gap}"><button onclick="app.openModal('${id}')" title="${id}${isOcc ? ' · ' + esc(it.sku) : ' · libre'}" class="m-cell block ${cls}" style="${style}"></button></td>`;
+                    html += `<td style="padding:0;${gap}"><button onclick="app.openModal('${id}')" title="${id}${isOcc ? ' · ' + esc(it.mixto ? this.linesSummary(it) : it.sku) : ' · libre'}" class="m-cell block ${cls}" style="${style}"></button></td>`;
                 }
             }
             html += '</tr>';
