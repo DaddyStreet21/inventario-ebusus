@@ -670,6 +670,7 @@
 
     <!-- Lista de artículos del maestro (para autocompletar) -->
     <datalist id="catalog-list"></datalist>
+    <datalist id="pres-list"><option value="Saco"><option value="Bidón"><option value="Bolsa"><option value="Caja"><option value="Balde"><option value="Galonera"><option value="Cilindro"><option value="IBC"><option value="Botella"><option value="Frasco"><option value="Big bag"><option value="Granel"></datalist>
 
     <!-- ===================================================================== -->
     <!-- MODAL: GESTIÓN DE POSICIÓN                                            -->
@@ -712,7 +713,7 @@
                 <button type="button" id="in-add-other" onclick="app.showAddOther()" class="hidden w-full py-2.5 rounded-xl text-xs font-bold border-2 border-dashed border-violet-400/60 text-violet-600 dark:text-violet-300 hover:bg-violet-500/10 transition"><i class="fa-solid fa-layer-group mr-1"></i> Agregar otro producto a esta posición (pallet mixto)</button>
                 <div id="sec-ingreso" class="hidden space-y-3 pt-1">
                     <div id="in-title" class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1.5"><i class="fa-solid fa-arrow-right-to-bracket"></i> Ingreso de pallet</div>
-                    <div id="in-mixed-note" class="hidden text-[11px] rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-700 dark:text-violet-300 p-2.5">Se agrega como una línea más de esta posición. Si eliges un SKU y lote que ya están aquí, la cantidad se suma a esa línea.</div>
+                    <div id="in-mixed-note" class="hidden text-[11px] rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-700 dark:text-violet-300 p-2.5">Se agrega como una línea más de esta posición. Si eliges un SKU, lote y presentación que ya están aquí, la cantidad se suma a esa línea.</div>
                     <div id="in-no-catalog" class="hidden text-xs rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 p-3">
                         No hay artículos en el maestro. <span id="in-no-catalog-msg">Solicita al administrador que los registre.</span>
                     </div>
@@ -722,10 +723,28 @@
                         <div id="in-article-info" class="mt-1.5 text-[11px] text-slate-500 min-h-[18px]"></div>
                     </div>
                     <div class="grid grid-cols-3 gap-3">
-                        <div class="col-span-2">
-                            <label class="lbl">Cantidad *</label>
+                        <div>
+                            <label class="lbl">Presentación</label>
+                            <input id="in-pres" list="pres-list" maxlength="40" class="inp" placeholder="Ej: Saco" oninput="app.onPresInput('in', 'pres')">
+                        </div>
+                        <div>
+                            <label class="lbl">Contenido x envase</label>
                             <div class="relative">
-                                <input id="in-qty" type="number" min="0.001" step="any" class="inp font-mono font-bold pr-12" placeholder="Ej: 120">
+                                <input id="in-cont" type="number" min="0" step="any" class="inp font-mono font-bold pr-10" placeholder="Ej: 20" oninput="app.onPresInput('in', 'cont')">
+                                <span id="in-cont-um" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-slate-400">—</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="lbl">N° de envases</label>
+                            <input id="in-env" type="number" min="0" step="any" class="inp font-mono font-bold" placeholder="Ej: 50" oninput="app.onPresInput('in', 'env')">
+                        </div>
+                    </div>
+                    <div id="in-pres-info" class="text-[11px] text-slate-500 -mt-1 min-h-[16px]"></div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="lbl">Cantidad total *</label>
+                            <div class="relative">
+                                <input id="in-qty" type="number" min="0.001" step="any" class="inp font-mono font-bold pr-12" placeholder="Ej: 1000" oninput="app.onPresInput('in', 'qty')">
                                 <span id="in-um" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-slate-400">—</span>
                             </div>
                         </div>
@@ -757,7 +776,8 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="lbl">Cantidad *</label>
+                            <label class="lbl flex items-center justify-between gap-2"><span>Cantidad *</span>
+                                <select id="mv-mode" onchange="app.updateMovePreview()" class="hidden text-[10px] font-bold rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1 py-0.5"></select></label>
                             <div class="relative">
                                 <input id="mv-qty" type="number" min="0.001" step="any" class="inp font-mono font-bold pr-12" placeholder="0" oninput="app.updateMovePreview()">
                                 <span id="mv-um" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-mono font-bold text-slate-400"></span>
@@ -788,9 +808,27 @@
                         </div>
                         <div class="grid grid-cols-3 gap-3">
                             <div>
+                                <label class="lbl">Presentación</label>
+                                <input id="ad-pres" list="pres-list" maxlength="40" class="inp" placeholder="Ej: Saco" oninput="app.onPresInput('ad', 'pres')">
+                            </div>
+                            <div>
+                                <label class="lbl">Contenido x envase</label>
+                                <div class="relative">
+                                    <input id="ad-cont" type="number" min="0" step="any" class="inp font-mono font-bold pr-10" placeholder="Ej: 20" oninput="app.onPresInput('ad', 'cont')">
+                                    <span id="ad-cont-um" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-slate-400">—</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="lbl">N° de envases</label>
+                                <input id="ad-env" type="number" min="0" step="any" class="inp font-mono font-bold" placeholder="Ej: 50" oninput="app.onPresInput('ad', 'env')">
+                            </div>
+                        </div>
+                        <div id="ad-pres-info" class="text-[11px] text-slate-500 -mt-1 min-h-[16px]"></div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
                                 <label class="lbl">Cantidad</label>
                                 <div class="relative">
-                                    <input id="ad-qty" type="number" min="0.001" step="any" class="inp font-mono font-bold pr-10">
+                                    <input id="ad-qty" type="number" min="0.001" step="any" class="inp font-mono font-bold pr-10" oninput="app.onPresInput('ad', 'qty')">
                                     <span id="ad-um" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-slate-400"></span>
                                 </div>
                             </div>
@@ -1712,7 +1750,8 @@ class WarehouseApp {
     /** Una fila de la tabla stock = una línea (producto + lote) dentro de una posición */
     rowToLine(row) {
         return {
-            id: row.id != null ? Number(row.id) : null, sku: row.sku, descripcion: row.descripcion || '', categoria: row.categoria || '',
+            id: row.id != null ? Number(row.id) : null, sku: row.sku,
+            presentacion: row.presentacion || '', contenido: Number(row.contenido) || 0, descripcion: row.descripcion || '', categoria: row.categoria || '',
             subcategoria: row.subcategoria || '',
             unidad: row.unidad || 'UNI', cantidad: Number(row.cantidad) || 0, lote: row.lote || '',
             fecha_ingreso: row.fecha_ingreso || '', actualizado_por: row.actualizado_por || ''
@@ -1772,9 +1811,64 @@ class WarehouseApp {
         this.inventory.forEach(item => { if (item.estado === 'occupied') (item.lineas || []).forEach(l => cb(l, item)); });
     }
 
+    /** Presentación de una línea: "50 Saco × 20 Kg" (o solo "Granel"; vacío si no tiene) */
+    envText(l) {
+        if (!l) return '';
+        const um = l.unidad || 'UNI';
+        if (l.contenido > 0) return `${this.fmtQty(this.round3(l.cantidad / l.contenido))} ${l.presentacion || 'envase'} × ${this.fmtQty(l.contenido)} ${um}`;
+        return l.presentacion || '';
+    }
+
+    envBadge(l) {
+        const t = this.envText(l);
+        return t ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300"><i class="fa-solid fa-box"></i>${esc(t)}</span>` : '';
+    }
+
+    /** Conecta cantidad total, contenido por envase y N° de envases en los formularios de ingreso y ajuste */
+    onPresInput(px, field) {
+        const $ = (id) => document.getElementById(`${px}-${id}`);
+        const cont = parseFloat($('cont').value) || 0;
+        const env = parseFloat($('env').value) || 0;
+        const qtyEl = document.getElementById(`${px}-qty`);
+        const qty = parseFloat(qtyEl.value) || 0;
+        if (cont > 0) {
+            if (field === 'qty') $('env').value = qty ? this.round3(qty / cont) : '';
+            else if (env > 0) qtyEl.value = this.round3(env * cont);
+            else if (qty > 0) $('env').value = this.round3(qty / cont);
+        }
+        this.updatePresInfo(px);
+    }
+
+    updatePresInfo(px) {
+        const $ = (id) => document.getElementById(`${px}-${id}`);
+        const info = $('pres-info');
+        if (!info) return;
+        const pres = $('pres').value.trim();
+        const cont = parseFloat($('cont').value) || 0;
+        const qty = parseFloat(document.getElementById(`${px}-qty`).value) || 0;
+        const um = document.getElementById(`${px}-um`).innerText.trim();
+        const umTxt = um && um !== '—' ? um : '';
+        if (cont > 0 && qty > 0) {
+            const n = this.round3(qty / cont);
+            const whole = Math.abs(n - Math.round(n)) < 1e-6;
+            info.innerHTML = `<i class="fa-solid fa-box mr-1 text-amber-500"></i><strong>${this.fmtQty(n)} ${esc(pres || 'envases')}</strong> × ${this.fmtQty(cont)} ${umTxt} = <strong>${this.fmtQty(qty)} ${umTxt}</strong>`
+                + (whole ? '' : ' <span class="text-amber-600">(no es un número entero de envases)</span>');
+        } else if (cont > 0 && !pres) {
+            info.innerHTML = '<span class="text-amber-600">Escribe la presentación (ej. Saco, Bidón).</span>';
+        } else {
+            info.innerHTML = pres || cont ? '' : 'Opcional: indica en qué envase viene (ej. sacos de 20 Kg) y el sistema calcula los envases.';
+        }
+    }
+
+    presFields(px) {
+        const pres = document.getElementById(`${px}-pres`).value.trim().replace(/\s+/g, ' ');
+        const cont = this.round3(parseFloat(document.getElementById(`${px}-cont`).value) || 0);
+        return { pres, cont };
+    }
+
     /** Texto corto de las líneas de una posición: "HUM-01 10 Kg + ALG-01 20 Kg" */
     linesSummary(item, sep = ' + ') {
-        return (item.lineas || []).map(l => `${l.sku} ${this.fmtQty(l.cantidad)} ${l.unidad || 'UNI'}`).join(sep);
+        return (item.lineas || []).map(l => `${l.sku} ${this.fmtQty(l.cantidad)} ${l.unidad || 'UNI'}${l.contenido > 0 ? ` (${this.fmtQty(this.round3(l.cantidad / l.contenido))} ${l.presentacion})` : ''}`).join(sep);
     }
 
     /** Colores de las categorías presentes en una posición (para pintar un pallet mixto) */
@@ -2081,7 +2175,7 @@ class WarehouseApp {
         const q = this.normText(this.searchQuery);
         if (this.normText(data.id_posicion).includes(q)) return true;
         if (data.mixto && 'MIXTO'.includes(q)) return true;
-        return (data.lineas || []).some(l => [l.sku, l.descripcion, l.lote, l.categoria, l.subcategoria].some(v => this.normText(v).includes(q)));
+        return (data.lineas || []).some(l => [l.sku, l.descripcion, l.lote, l.categoria, l.subcategoria, l.presentacion].some(v => this.normText(v).includes(q)));
     }
 
     /** En un pallet mixto basta con que uno de sus productos cumpla el filtro */
@@ -2824,7 +2918,7 @@ class WarehouseApp {
                 <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase whitespace-nowrap ${estado[0]}">${estado[1]}</span></td>
                 <td class="py-2 px-3">${isOcc ? this.categoryBadge(l.categoria, l.subcategoria) : '<span class="text-slate-400">—</span>'}</td>
                 <td class="py-2 px-3 font-mono font-bold">${isOcc ? esc(l.sku) : '—'}</td>
-                <td class="py-2 px-3 text-slate-600 dark:text-slate-300 truncate max-w-[200px]">${isOcc ? (esc(l.descripcion) || '—') : '—'}</td>
+                <td class="py-2 px-3 text-slate-600 dark:text-slate-300 max-w-[240px]"><div class="truncate">${isOcc ? (esc(l.descripcion) || '—') : '—'}</div>${isOcc && this.envText(l) ? `<div class="text-[10px] text-amber-600 dark:text-amber-400 truncate">${esc(this.envText(l))}</div>` : ''}</td>
                 <td class="py-2 px-3 font-mono text-right font-bold">${isOcc ? this.fmtQty(l.cantidad) : 0}</td>
                 <td class="py-2 px-3">${isOcc ? `<span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-mono font-bold" title="${this.unitName(l.unidad)}">${esc(l.unidad || 'UNI')}</span>` : '<span class="text-slate-400">—</span>'}</td>
                 <td class="py-2 px-3 font-mono text-slate-500">${isOcc ? (esc(l.lote) || '—') : '—'}</td>
@@ -2870,7 +2964,7 @@ class WarehouseApp {
         document.getElementById('in-mixed-note').classList.add('hidden');
         document.getElementById('in-title').innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Ingreso de pallet';
         if (canMove) {
-            ['in-article', 'in-qty', 'in-lote', 'in-obs'].forEach(id => document.getElementById(id).value = '');
+            ['in-article', 'in-qty', 'in-lote', 'in-obs', 'in-pres', 'in-cont', 'in-env'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('in-fecha').value = new Date().toISOString().split('T')[0];
             document.getElementById('in-no-catalog').classList.toggle('hidden', this.catalog.size > 0);
             document.getElementById('in-no-catalog-msg').innerText = this.can('catalog.manage')
@@ -2914,6 +3008,7 @@ class WarehouseApp {
                         <div class="min-w-0">
                             <div class="font-mono font-extrabold text-sm text-slate-800 dark:text-slate-100">${esc(l.sku)}</div>
                             <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${esc(l.descripcion) || 'Sin descripción'}</div>
+                            ${this.envText(l) ? `<div class="mt-0.5">${this.envBadge(l)}</div>` : ''}
                             ${data.mixto ? `<div class="mt-1">${this.categoryBadge(l.categoria, l.subcategoria)}</div>` : ''}
                         </div>
                     </div>
@@ -2941,13 +3036,19 @@ class WarehouseApp {
         if (!data || data.estado !== 'occupied') return;
         const l = this.selectedLine();
         const label = l
-            ? `<span class="text-slate-400">Producto:</span> <strong class="font-mono">${esc(l.sku)}</strong>${l.lote ? ` · Lote <span class="font-mono">${esc(l.lote)}</span>` : ''} · saldo <strong class="font-mono">${this.fmtQty(l.cantidad)} ${esc(l.unidad || 'UNI')}</strong>`
+            ? `<span class="text-slate-400">Producto:</span> <strong class="font-mono">${esc(l.sku)}</strong>${l.lote ? ` · Lote <span class="font-mono">${esc(l.lote)}</span>` : ''}${l.presentacion ? ` · ${esc(l.presentacion)}${l.contenido > 0 ? ' ' + this.fmtQty(l.contenido) + ' ' + esc(l.unidad || 'UNI') : ''}` : ''} · saldo <strong class="font-mono">${this.fmtQty(l.cantidad)} ${esc(l.unidad || 'UNI')}</strong>`
             : '<span class="text-violet-600 dark:text-violet-300 font-bold"><i class="fa-solid fa-arrow-up mr-1"></i>Elige arriba el producto.</span>';
         ['mv-line-label', 'ad-line-label'].forEach(id => {
             const el = document.getElementById(id);
             el.innerHTML = label;
-            el.classList.toggle('hidden', !data.mixto);
+            el.classList.toggle('hidden', !data.mixto && !(l && l.contenido > 0));
         });
+        // Si el producto viene en envases, el movimiento se puede registrar en envases o en su unidad
+        const mode = document.getElementById('mv-mode');
+        const hasEnv = !!(l && l.contenido > 0);
+        mode.classList.toggle('hidden', !hasEnv);
+        mode.innerHTML = hasEnv ? `<option value="um">En ${esc(l.unidad || 'UNI')}</option><option value="env">En ${esc(l.presentacion || 'envases')} (${this.fmtQty(l.contenido)} ${esc(l.unidad || 'UNI')})</option>` : '';
+        if (hasEnv) mode.value = 'env';
         if (reset) {
             document.getElementById('mv-qty').value = '';
             document.getElementById('mv-obs').value = '';
@@ -2959,6 +3060,9 @@ class WarehouseApp {
         document.getElementById('ad-qty').value = l ? l.cantidad : '';
         document.getElementById('ad-lote').value = l ? l.lote : '';
         document.getElementById('ad-fecha').value = l ? l.fecha_ingreso : '';
+        document.getElementById('ad-pres').value = l ? l.presentacion : '';
+        document.getElementById('ad-cont').value = l && l.contenido > 0 ? l.contenido : '';
+        document.getElementById('ad-env').value = l && l.contenido > 0 ? this.round3(l.cantidad / l.contenido) : '';
         this.onArticlePicked('ad');
         document.getElementById('ad-save-btn').disabled = !l;
         const rm = document.getElementById('ad-remove-line-btn');
@@ -2983,12 +3087,15 @@ class WarehouseApp {
         if (art) {
             info.innerHTML = `${this.categoryBadge(art.categoria, art.subcategoria)} <span class="ml-1 text-slate-600 dark:text-slate-300">${esc(art.descripcion)}</span> <span class="font-mono font-bold">· ${esc(art.unidad)}</span>`;
             um.innerText = art.unidad;
+            const cu = document.getElementById(`${prefix}-cont-um`); if (cu) cu.innerText = art.unidad;
         } else {
             info.innerHTML = input.value.trim()
                 ? `<span class="text-rose-500"><i class="fa-solid fa-circle-exclamation mr-1"></i>SKU no registrado en el maestro de artículos.</span>`
                 : '';
             um.innerText = '—';
+            const cu = document.getElementById(`${prefix}-cont-um`); if (cu) cu.innerText = '—';
         }
+        if (document.getElementById(`${prefix}-pres-info`)) this.updatePresInfo(prefix);
         return art;
     }
 
@@ -3000,7 +3107,10 @@ class WarehouseApp {
         const qty = this.round3(parseFloat(document.getElementById('in-qty').value));
         if (!(qty > 0)) return this.showToast('Ingresa una cantidad mayor a 0.', 'error');
         const wasOcc = this.inventory.get(posId)?.estado === 'occupied';
+        const pf = this.presFields('in');
+        if (pf.cont > 0 && !pf.pres) return this.showToast('Escribe la presentación (ej. Saco, Bidón) o deja vacío el contenido por envase.', 'error');
         const res = await this.rpc('fn_ingreso', {
+            p_presentacion: pf.pres, p_contenido: pf.cont,
             p_pos: posId, p_sku: art.sku, p_cant: qty,
             p_lote: document.getElementById('in-lote').value.trim().toUpperCase(),
             p_fecha: document.getElementById('in-fecha').value || null,
@@ -3036,11 +3146,15 @@ class WarehouseApp {
             return;
         }
         const cur = Number(line.cantidad) || 0;
-        const q = this.round3(parseFloat(document.getElementById('mv-qty').value) || 0);
+        const q = this.moveQty(line);
         const um = line.unidad || 'UNI';
+        const envMode = this.moveInEnvases(line);
+        document.getElementById('mv-um').innerText = envMode ? (line.presentacion || 'env.') : um;
+        const envNote = envMode && q > 0 ? `${this.fmtQty(parseFloat(document.getElementById('mv-qty').value) || 0)} ${esc(line.presentacion || 'envases')} = ${this.fmtQty(q)} ${um} · ` : '';
+        const envLeft = (v) => line.contenido > 0 ? ` <span class="text-amber-600">(${this.fmtQty(this.round3(v / line.contenido))} ${esc(line.presentacion || 'envases')})</span>` : '';
         const libre = data.mixto ? `<span class="text-amber-600 font-bold">${esc(line.sku)} sale de la posición</span>` : '<span class="text-amber-600 font-bold">la posición quedará LIBRE</span>';
         if (this.moveType === 'add') {
-            prev.innerHTML = `Saldo: ${this.fmtQty(cur)} + ${this.fmtQty(q)} = <strong>${this.fmtQty(cur + q)} ${um}</strong>`;
+            prev.innerHTML = `${envNote}Saldo: ${this.fmtQty(cur)} + ${this.fmtQty(q)} = <strong>${this.fmtQty(this.round3(cur + q))} ${um}</strong>${envLeft(this.round3(cur + q))}`;
             btn.innerHTML = '<i class="fa-solid fa-plus mr-1"></i> Registrar ingreso adicional';
         } else {
             const res = this.round3(cur - q);
@@ -3049,10 +3163,21 @@ class WarehouseApp {
             } else if (res === 0 && q > 0) {
                 prev.innerHTML = `Saldo: ${this.fmtQty(cur)} − ${this.fmtQty(q)} = <strong>0 ${um}</strong> → ${libre}`;
             } else {
-                prev.innerHTML = `Saldo: ${this.fmtQty(cur)} − ${this.fmtQty(q)} = <strong>${this.fmtQty(res)} ${um}</strong>`;
+                prev.innerHTML = `${envNote}Saldo: ${this.fmtQty(cur)} − ${this.fmtQty(q)} = <strong>${this.fmtQty(res)} ${um}</strong>${envLeft(res)}`;
             }
             btn.innerHTML = res === 0 && q > 0 ? `<i class="fa-solid fa-box-open mr-1"></i> ${data.mixto ? 'Descontar todo este producto' : 'Descontar todo y liberar'}` : '<i class="fa-solid fa-minus mr-1"></i> Registrar salida';
         }
+    }
+
+    moveInEnvases(line) {
+        const mode = document.getElementById('mv-mode');
+        return !!(line && line.contenido > 0 && !mode.classList.contains('hidden') && mode.value === 'env');
+    }
+
+    /** Cantidad del movimiento en la unidad del artículo (convierte si se escribió en envases) */
+    moveQty(line) {
+        const v = parseFloat(document.getElementById('mv-qty').value) || 0;
+        return this.round3(this.moveInEnvases(line) ? v * line.contenido : v);
     }
 
     async registrarMovimiento() {
@@ -3062,12 +3187,15 @@ class WarehouseApp {
         if (!data || data.estado !== 'occupied') return;
         const line = this.selectedLine();
         if (!line) return this.showToast('Es un pallet mixto: elige primero qué producto vas a mover.', 'error');
-        const q = this.round3(parseFloat(document.getElementById('mv-qty').value));
+        const q = this.moveQty(line);
         if (!(q > 0)) return this.showToast('Ingresa una cantidad mayor a 0.', 'error');
         const um = line.unidad || 'UNI';
+        const envNum = parseFloat(document.getElementById('mv-qty').value) || 0;
+        const envObs = this.moveInEnvases(line) ? `${this.fmtQty(envNum)} ${line.presentacion || 'envases'} × ${this.fmtQty(line.contenido)} ${um}` : '';
         if (this.moveType === 'sub' && q > line.cantidad) return this.showToast(`No puedes descontar más de ${this.fmtQty(line.cantidad)} ${um} de ${line.sku}.`, 'error');
         const res = await this.rpc('fn_movimiento', {
-            p_pos: posId, p_tipo: this.moveType, p_cant: q, p_obs: document.getElementById('mv-obs').value.trim(), p_linea: line.id
+            p_pos: posId, p_tipo: this.moveType, p_cant: q, p_linea: line.id,
+            p_obs: [envObs, document.getElementById('mv-obs').value.trim()].filter(Boolean).join(' · ')
         });
         if (!res.ok) return;
         const saldo = Number(res.data);
@@ -3088,7 +3216,10 @@ class WarehouseApp {
         if (!art) return this.showToast('Elige un artículo registrado en el maestro.', 'error');
         const qty = this.round3(parseFloat(document.getElementById('ad-qty').value));
         if (!(qty > 0)) return this.showToast('La cantidad debe ser mayor a 0. Para quitarlo usa "Quitar este producto" o "Liberar posición".', 'error');
+        const pf = this.presFields('ad');
+        if (pf.cont > 0 && !pf.pres) return this.showToast('Escribe la presentación (ej. Saco, Bidón) o deja vacío el contenido por envase.', 'error');
         const res = await this.rpc('fn_ajuste', {
+            p_presentacion: pf.pres, p_contenido: pf.cont,
             p_pos: posId, p_sku: art.sku, p_cant: qty,
             p_lote: document.getElementById('ad-lote').value.trim().toUpperCase(),
             p_fecha: document.getElementById('ad-fecha').value || null,
@@ -3882,11 +4013,13 @@ class WarehouseApp {
     positionRows(item, emptyQty = 0) {
         const base = { ID_Posicion: item.id_posicion, Rack: item.rack, Modulo: item.espacio, Nivel: item.piso, Posicion: item.posicion, Estado: item.estado };
         if (item.estado !== 'occupied') {
-            return [{ ...base, Categoria: '', Subcategoria: '', SKU: '', Descripcion: '', Cantidad: emptyQty, Unidad_Medida: '', Lote: '', Fecha_Ingreso: '', Pallet_Mixto: '' }];
+            return [{ ...base, Categoria: '', Subcategoria: '', SKU: '', Descripcion: '', Cantidad: emptyQty, Unidad_Medida: '', Presentacion: '', Contenido_Envase: '', N_Envases: '', Lote: '', Fecha_Ingreso: '', Pallet_Mixto: '' }];
         }
         return item.lineas.map(l => ({
             ...base, Categoria: l.categoria || '', Subcategoria: l.subcategoria || '', SKU: l.sku || '', Descripcion: l.descripcion || '',
-            Cantidad: l.cantidad, Unidad_Medida: l.unidad || '', Lote: l.lote || '', Fecha_Ingreso: l.fecha_ingreso || '',
+            Cantidad: l.cantidad, Unidad_Medida: l.unidad || '',
+            Presentacion: l.presentacion || '', Contenido_Envase: l.contenido > 0 ? l.contenido : '', N_Envases: l.contenido > 0 ? this.round3(l.cantidad / l.contenido) : '',
+            Lote: l.lote || '', Fecha_Ingreso: l.fecha_ingreso || '',
             Pallet_Mixto: item.mixto ? 'SÍ' : ''
         }));
     }
@@ -3909,6 +4042,7 @@ class WarehouseApp {
             { Campo: 'Subcategoria', Valores_validos: 'Debe pertenecer a la categoría de la fila', Nota: 'Opcional. Ver hoja Categorias_Validas' },
             { Campo: 'Unidad_Medida', Valores_validos: 'UNI · Kg · Lt · Gr', Nota: 'Se acepta UND, KILOS, L, LITROS, G, GRAMOS' },
             { Campo: 'SKU', Valores_validos: 'Si no existe en el maestro, se crea al importar', Nota: 'Usa Categoria y Unidad_Medida de la fila' },
+            { Campo: 'Presentacion / Contenido_Envase', Valores_validos: 'Ej: Saco y 20 (sacos de 20 en la unidad del artículo). Vacío = a granel', Nota: 'Cantidad es siempre el total (ej. 1000 Kg). N_Envases es informativo: se calcula solo' },
             { Campo: 'Pallet mixto', Valores_validos: 'Repite el mismo ID_Posicion en varias filas, una por producto y lote', Nota: 'Cada posición del archivo se reemplaza por todas sus filas. La columna Pallet_Mixto es solo informativa' }
         ]), 'Instrucciones');
         XLSX.writeFile(wb, `Plantilla_Ebusus_${this.numRacks}_Racks.xlsx`);
@@ -3947,6 +4081,8 @@ class WarehouseApp {
                         categoria: cat, subcategoria: String(rawSub).trim(), unidad: um || 'UNI',
                         cantidad: libre ? 0 : this.round3(parseFloat(String(row.Cantidad ?? row.cantidad ?? 0).replace(',', '.')) || 0),
                         lote: String(row.Lote || row.lote || '').trim().toUpperCase(),
+                        presentacion: String(row.Presentacion ?? row['Presentación'] ?? row.presentacion ?? '').trim(),
+                        contenido: this.round3(parseFloat(String(row.Contenido_Envase ?? row.contenido ?? '').replace(',', '.')) || 0),
                         fecha_ingreso: this.excelDate(row.Fecha_Ingreso ?? row.fecha_ingreso)
                     });
                 });
@@ -4015,6 +4151,21 @@ class WarehouseApp {
         });
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(skuRows.length ? skuRows : [{ SKU: 'SIN ARTÍCULOS' }]), 'Resumen_SKU');
 
+        // Stock por SKU y presentación (ej. PNS: 50 sacos de 20 Kg + 20 bidones de 25 Kg)
+        const presStats = new Map();
+        this.forEachLine(l => {
+            const k = `${l.sku}||${l.presentacion}||${l.contenido}`;
+            if (!presStats.has(k)) presStats.set(k, { l, qty: 0, pos: new Set() });
+            presStats.get(k).qty += Number(l.cantidad) || 0;
+        });
+        this.forEachLine((l, i) => presStats.get(`${l.sku}||${l.presentacion}||${l.contenido}`).pos.add(i.id_posicion));
+        const presRows = Array.from(presStats.values()).sort((a, b) => a.l.sku.localeCompare(b.l.sku) || a.l.presentacion.localeCompare(b.l.presentacion)).map(st => ({
+            SKU: st.l.sku, Descripcion: st.l.descripcion, Presentacion: st.l.presentacion || '(a granel / sin presentación)',
+            Contenido_Envase: st.l.contenido > 0 ? st.l.contenido : '', Unidad_Medida: st.l.unidad,
+            N_Envases: st.l.contenido > 0 ? this.round3(st.qty / st.l.contenido) : '', Cantidad_Total: this.round3(st.qty), Posiciones: st.pos.size
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(presRows.length ? presRows : [{ SKU: '(sin stock)' }]), 'Resumen_Presentacion');
+
         const catStats = new Map();
         [...this.categories.map(c => c.key), 'SIN CATEGORÍA'].forEach(k => catStats.set(k, { pallets: 0, pos: new Set(), qty: {}, skus: new Set() }));
         let totalOcc = 0;
@@ -4061,7 +4212,7 @@ class WarehouseApp {
 
         const fname = `Reporte_Ebusus_${new Date().toISOString().slice(0, 10)}.xlsx`;
         XLSX.writeFile(wb, fname);
-        this.showToast('Reporte BI exportado (6 hojas).');
+        this.showToast('Reporte BI exportado (7 hojas).');
     }
 
     // =========================================================================
@@ -4109,7 +4260,7 @@ class WarehouseApp {
     renderMovements() {
         const all = this.movCache || [];
         const q = this.normText(document.getElementById('mov-search').value);
-        const list = q ? all.filter(m => [m.usuario, m.nombre, m.tipo, m.posicion, m.sku, m.descripcion, m.lote, m.obs].some(v => this.normText(v).includes(q))) : all;
+        const list = q ? all.filter(m => [m.usuario, m.nombre, m.tipo, m.posicion, m.sku, m.descripcion, m.lote, m.obs, m.presentacion].some(v => this.normText(v).includes(q))) : all;
         document.getElementById('history-footer').innerText = `${list.length} de los últimos ${all.length} movimientos (todos los usuarios). "Exportar" descarga el kardex completo.`;
         const tbody = document.getElementById('mov-table-body');
         if (!list.length) {
@@ -4131,7 +4282,7 @@ class WarehouseApp {
                 <td class="p-3"><div class="font-semibold">${esc(m.nombre || m.usuario || '—')}</div><div class="text-[10px] font-mono text-slate-400">${m.usuario ? '@' + esc(m.usuario) : ''}</div></td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${tipoColor(m.tipo || '')}">${esc(m.tipo)}</span></td>
                 <td class="p-3 font-mono font-bold text-blue-600 dark:text-blue-400">${m.posicion ? `<button class="hover:underline" onclick="app.closeHistory(); app.focusOnPosition('${esc(m.posicion)}')">${esc(m.posicion)}</button>` : '—'}</td>
-                <td class="p-3"><div class="font-mono font-bold">${esc(m.sku) || '—'}</div><div class="text-[10px] text-slate-400 truncate max-w-[160px]">${esc(m.descripcion)}</div></td>
+                <td class="p-3"><div class="font-mono font-bold">${esc(m.sku) || '—'}</div><div class="text-[10px] text-slate-400 truncate max-w-[160px]">${esc(m.descripcion)}</div>${m.presentacion ? `<div class="text-[10px] text-amber-600 dark:text-amber-400">${esc(m.presentacion)}${Number(m.contenido) > 0 ? ' ' + this.fmtQty(Number(m.contenido)) + ' ' + esc(m.unidad || '') : ''}</div>` : ''}</td>
                 <td class="p-3 text-right font-mono font-bold ${qty > 0 ? 'text-emerald-600' : (qty < 0 ? 'text-rose-600' : '')}">${qty === '' ? '' : `${qty > 0 ? '+' : ''}${this.fmtQty(qty)} ${esc(m.unidad)}`}</td>
                 <td class="p-3 text-right font-mono">${saldo === '' ? '' : `${this.fmtQty(saldo)} ${esc(m.unidad)}`}</td>
                 <td class="p-3 text-slate-500 max-w-[220px]">${esc(m.obs)}</td>
@@ -4177,7 +4328,8 @@ class WarehouseApp {
                     Fecha: new Date(m.fecha).toLocaleString('es-PE'), Usuario: m.usuario, Nombre: m.nombre, Rol: ROLES[m.rol]?.label || m.rol,
                     Tipo: m.tipo, Posicion: m.posicion, SKU: m.sku, Descripcion: m.descripcion, Categoria: m.categoria, Subcategoria: m.subcategoria || '',
                     Cantidad: m.cantidad === null ? '' : Number(m.cantidad), Unidad_Medida: m.unidad,
-                    Saldo_Posicion: m.saldo === null ? '' : Number(m.saldo), Lote: m.lote, Observacion: m.obs
+                    Saldo_Posicion: m.saldo === null ? '' : Number(m.saldo), Lote: m.lote,
+                    Presentacion: m.presentacion || '', Contenido_Envase: m.contenido === null || m.contenido === undefined ? '' : Number(m.contenido), Observacion: m.obs
                 }));
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Kardex_Movimientos');
                 XLSX.writeFile(wb, `Kardex_Ebusus_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -4208,9 +4360,11 @@ class WarehouseApp {
             const currItem = (cur && cur.estado === 'occupied') ? cur : null;
             const exists = !!cur;
             const rack = parseInt(posId.slice(1)) || 0;
-            if (oldItem && currItem && (oldItem.mixto || currItem.mixto)) {
+            const envDiff = oldItem && currItem && !oldItem.mixto && !currItem.mixto &&
+                ((oldItem.lineas[0].presentacion || '') !== (currItem.lineas[0].presentacion || '') || (oldItem.lineas[0].contenido || 0) !== (currItem.lineas[0].contenido || 0));
+            if (oldItem && currItem && (oldItem.mixto || currItem.mixto || envDiff)) {
                 // Pallet mixto: se compara producto por producto (SKU + lote)
-                const key = (l) => `${l.sku}|${l.lote || ''}`;
+                const key = (l) => `${l.sku}|${l.lote || ''}|${l.presentacion || ''}|${l.contenido || 0}`;
                 const om = new Map(oldItem.lineas.map(l => [key(l), l])), nm = new Map(currItem.lineas.map(l => [key(l), l]));
                 const changes = [], delta = {};
                 const add = (um, v) => { if (v) delta[um || 'UNI'] = this.round3((delta[um || 'UNI'] || 0) + v); };
@@ -4461,12 +4615,12 @@ class WarehouseApp {
             ${occ && item.mixto ? `<div class="mt-2 text-[11px] font-bold text-violet-600 dark:text-violet-300"><i class="fa-solid fa-layer-group mr-1"></i>Pallet mixto · ${item.lineas.length} productos</div>` +
                 item.lineas.map(l => `<div class="flex items-center justify-between gap-3 mt-1.5">
                     <div class="min-w-0"><div class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${esc(l.sku)}</div>
-                    <div class="text-xs text-slate-500 truncate">${esc(l.descripcion) || '—'}${l.lote ? ' · Lote ' + esc(l.lote) : ''}</div></div>
+                    <div class="text-xs text-slate-500 truncate">${esc(l.descripcion) || '—'}${l.lote ? ' · Lote ' + esc(l.lote) : ''}</div>${this.envText(l) ? `<div>${this.envBadge(l)}</div>` : ''}</div>
                     <div class="text-right shrink-0 font-mono font-extrabold text-slate-900 dark:text-white">${this.fmtQty(l.cantidad)} <span class="text-[10px] text-slate-400">${esc(l.unidad || 'UNI')}</span></div>
                 </div>`).join('')
             : occ ? `<div class="flex items-end justify-between gap-3 mt-2">
                 <div class="min-w-0"><div class="font-mono font-bold text-sm text-slate-800 dark:text-slate-100">${esc(item.sku)}</div>
-                <div class="text-xs text-slate-500 truncate">${esc(item.descripcion) || '—'}${item.lote ? ' · Lote ' + esc(item.lote) : ''}</div></div>
+                <div class="text-xs text-slate-500 truncate">${esc(item.descripcion) || '—'}${item.lote ? ' · Lote ' + esc(item.lote) : ''}</div>${this.envText(item.lineas?.[0]) ? `<div>${this.envBadge(item.lineas[0])}</div>` : ''}</div>
                 <div class="text-right shrink-0"><div class="font-mono font-extrabold text-lg text-slate-900 dark:text-white leading-none">${this.fmtQty(item.cantidad)}</div><div class="text-[10px] font-mono text-slate-400">${esc(item.unidad || 'UNI')}</div></div>
             </div>` : ''}
         </button>`;
@@ -4480,7 +4634,7 @@ class WarehouseApp {
         recent.classList.add('hidden');
         const list = [];
         const total = {};
-        const lineHit = (l) => [l.sku, l.descripcion, l.lote, l.categoria, l.subcategoria].some(v => this.normText(v).includes(q));
+        const lineHit = (l) => [l.sku, l.descripcion, l.lote, l.categoria, l.subcategoria, l.presentacion].some(v => this.normText(v).includes(q));
         this.inventory.forEach(i => {
             if (i.estado === 'occupied') {
                 const byPos = this.normText(i.id_posicion).includes(q);
