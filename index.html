@@ -1627,7 +1627,7 @@ class WarehouseApp {
             pallet:     { label: 'Rack de pallets',    short: 'Pallets',    icon: 'fa-pallet',      moduleW: 1.6,  depth: 1.3,  floorH: 1.25, cargoH: 0.72, beam: 0xf59e0b },
             estanteria: { label: 'Estantería pequeña', short: 'Estantería', icon: 'fa-table-cells', moduleW: 0.95, depth: 0.6,  floorH: 0.5,  cargoH: 0.3,  beam: 0x38bdf8 }
         };
-        this.aisle = 1.6;
+        this.aisle = 3.0;   // pasillo de montacargas entre racks
 
         this.inventory = new Map();
         this.catalog = new Map();
@@ -2348,40 +2348,48 @@ class WarehouseApp {
         this.hoveredMesh = null;
         this.buildGeometries();
 
-        // Distribución: racks uno al lado del otro (eje X) con pasillo, alineados al mismo frente (eje Z)
+        // Distribución como el almacén real, vista desde la entrada:
+        //  - El Rack 1 va solo, contra la pared de la izquierda.
+        //  - Luego, de izquierda a derecha, los racks van en pares espalda con espalda (2-3, 4-5, 6-7...)
+        //    con un pasillo entre cada par.
+        //  - Cada rack corre hacia el fondo: el módulo 1 está en la entrada y el último al fondo.
         const maxLen = Math.max(1, ...this.racks.map(rk => rk.modulos * this.rackType(rk).moduleW));
-        const frontZ = -maxLen / 2;
+        const entranceZ = maxLen / 2;   // la cámara frontal mira desde la entrada
+        const backToBack = 0.15;        // separación entre dos racks espalda con espalda
         let cursor = 0;
-        const xs = this.racks.map(rk => {
+        const xs = this.racks.map((rk, idx) => {
             const d = this.rackType(rk).depth;
+            if (idx > 0) cursor += (idx % 2 === 1) ? this.aisle : backToBack;   // 1 | pasillo | 2-3 | pasillo | 4-5 ...
             const x = cursor + d / 2;
-            cursor += d + this.aisle;
+            cursor += d;
             return x;
         });
-        const shift = (cursor - this.aisle) / 2;
+        const shift = cursor / 2;
         this.rackLayout = {};
-        this.sceneExtent = { width: Math.max(1, cursor - this.aisle), length: maxLen, height: 1 };
+        this.sceneExtent = { width: Math.max(1, cursor), length: maxLen, height: 1 };
 
         this.racks.forEach((rk, idx) => {
             const t = this.rackType(rk);
             const rackX = xs[idx] - shift;
             const len = rk.modulos * t.moduleW;
-            const zc = frontZ + len / 2;
+            const zc = entranceZ - len / 2;
             const height = rk.niveles * t.floorH + 0.35;
             this.rackLayout[rk.numero] = { x: rackX, zc, len, height };
             this.sceneExtent.height = Math.max(this.sceneExtent.height, height);
             this.createRackStructure(rackX, zc, rk);
             const label = rk.nombre ? `R${rk.numero} · ${rk.nombre}` : `RACK ${rk.numero}`;
-            this.scene.add(this.createRackLabelSprite(label, rackX, height + (rk.tipo === 'estanteria' ? 0.7 : 1.0), zc, rk.tipo));
+            // En un par espalda con espalda, el letrero del segundo rack va más arriba para que no se encimen
+            const labelLift = (idx > 0 && idx % 2 === 0) ? 1.0 : 0;
+            this.scene.add(this.createRackLabelSprite(label, rackX, height + (rk.tipo === 'estanteria' ? 0.7 : 1.0) + labelLift, entranceZ - 0.4, rk.tipo));
 
             const geos = this.geosFor(rk);
             for (let mm = 1; mm <= rk.modulos; mm++) {
-                const moduleStartZ = frontZ + (mm - 1) * t.moduleW;
+                const moduleStartZ = entranceZ - (mm - 1) * t.moduleW;   // M1 en la entrada, avanza hacia el fondo
                 for (let n = 1; n <= rk.niveles; n++) {
                     const floorY = 0.25 + (n - 1) * t.floorH;
                     for (let p = 1; p <= rk.pos_modulo; p++) {
                         const id = `R${rk.numero}M${mm}N${n}P${p}`;
-                        const posZ = moduleStartZ + t.moduleW * (p - 0.5) / rk.pos_modulo;
+                        const posZ = moduleStartZ - t.moduleW * (p - 0.5) / rk.pos_modulo;
                         const mesh = new THREE.Mesh(geos.cargo, this.sharedAssets.materials.freePad);
                         mesh.userData = { isRackElement: true, positionId: id, baseY: floorY, geos };
                         mesh.position.set(rackX, floorY, posZ);
