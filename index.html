@@ -60,6 +60,8 @@
         .inp:focus { box-shadow: 0 0 0 2px #88c342; }
         .lbl { display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.3rem; color: rgb(71 85 105); }
         .dark .lbl { color: rgb(203 213 225); }
+        .inp.w-auto { width: auto; }
+        details > summary { list-style: none; }
         details > summary { list-style: none; }
         input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
@@ -246,39 +248,36 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-            <!-- Herramientas de administrador -->
-            <div data-perm="config.warehouse" class="desk-only flex items-center gap-1 bg-rose-500/5 border border-rose-500/20 rounded-xl p-1">
-                <span class="px-1.5 text-[10px] font-bold uppercase text-rose-500">Admin</span>
-                <button onclick="app.openConfig()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition" title="Configurar almacén 3D">
-                    <i class="fa-solid fa-gear text-rose-500"></i><span class="hidden 2xl:inline">Almacén</span>
-                </button>
-                <button data-perm="catalog.manage" onclick="app.openCatalog()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition" title="Maestro de artículos">
-                    <i class="fa-solid fa-box-open text-rose-500"></i><span class="hidden 2xl:inline">Artículos</span>
-                </button>
-                <button data-perm="catalog.manage" onclick="app.openCategories()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition" title="Categorías y subcategorías">
-                    <i class="fa-solid fa-sitemap text-rose-500"></i><span class="hidden 2xl:inline">Categorías</span>
-                </button>
-                <button data-perm="users.manage" onclick="app.openUsers()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1.5 transition" title="Usuarios y jerarquías">
-                    <i class="fa-solid fa-users-gear text-rose-500"></i><span class="hidden 2xl:inline">Usuarios</span>
-                </button>
-            </div>
+            <!-- Accesos principales -->
+            <button onclick="app.openSummary()" class="desk-only bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 transition" title="Total de cada producto por lote, con fechas de vencimiento">
+                <i class="fa-solid fa-boxes-stacked"></i><span class="hidden sm:inline">Resumen por lotes</span>
+                <span id="hdr-venc-badge" class="hidden ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-[10px] font-extrabold leading-[18px] text-center"></span>
+            </button>
+            <button onclick="app.openHistory()" class="desk-only bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition" title="Movimientos e historial de versiones">
+                <i class="fa-solid fa-clock-rotate-left text-violet-500"></i><span class="hidden sm:inline">Historial</span>
+            </button>
 
-            <button data-perm="history.save" onclick="app.manualSave()" class="desk-only bg-brand-500 hover:bg-brand-600 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 transition" title="Guardar versión del inventario">
-                <i class="fa-solid fa-floppy-disk"></i><span class="hidden sm:inline">Guardar</span>
-            </button>
-            <button onclick="app.openHistory()" class="desk-only bg-violet-600 hover:bg-violet-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 transition" title="Movimientos e historial de versiones">
-                <i class="fa-solid fa-clock-rotate-left"></i><span class="hidden sm:inline">Historial</span>
-            </button>
-            <button data-perm="stock.import" onclick="app.downloadTemplate()" class="desk-only bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition" title="Descargar plantilla Excel">
-                <i class="fa-solid fa-file-arrow-down text-emerald-500"></i><span class="hidden 2xl:inline">Plantilla</span>
-            </button>
-            <label data-perm="stock.import" class="desk-only bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition" title="Importar Excel (.xlsx, .csv)">
-                <i class="fa-solid fa-file-arrow-up text-cyan-500"></i><span class="hidden 2xl:inline">Importar</span>
-                <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="app.importExcel(event)">
-            </label>
-            <button data-perm="export" onclick="app.exportExcel()" class="desk-only bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 transition" title="Exportar reporte BI (5 hojas)">
-                <i class="fa-solid fa-file-excel"></i><span class="hidden sm:inline">Exportar BI</span>
-            </button>
+            <!-- Herramientas (menú desplegable) -->
+            <div class="relative desk-only">
+                <button onclick="app.toggleToolsMenu()" id="btn-tools" class="bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-toolbox text-slate-400"></i><span class="hidden sm:inline">Herramientas</span><i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+                </button>
+                <div id="tools-menu" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-2 z-50">
+                    <div class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Inventario</div>
+                    <button data-perm="history.save" onclick="app.closeToolsMenu(); app.manualSave()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-floppy-disk w-4 text-brand-500"></i> Guardar versión del inventario</button>
+                    <button data-perm="export" onclick="app.closeToolsMenu(); app.exportExcel()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-file-excel w-4 text-blue-500"></i> Exportar reporte Excel</button>
+                    <button data-perm="stock.import" onclick="app.closeToolsMenu(); app.downloadTemplate()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-file-arrow-down w-4 text-emerald-500"></i> Descargar plantilla Excel</button>
+                    <label data-perm="stock.import" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 cursor-pointer"><i class="fa-solid fa-file-arrow-up w-4 text-cyan-500"></i> Importar Excel
+                        <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="app.closeToolsMenu(); app.importExcel(event)">
+                    </label>
+                    <button onclick="app.closeToolsMenu(); app.toggleInventoryDrawer()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-table-list w-4 text-slate-400"></i> Tabla de stock por ubicación</button>
+                    <div data-perm="config.warehouse" class="px-3 pt-2 pb-1 mt-1 border-t border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase tracking-wider text-rose-500">Administración</div>
+                    <button data-perm="config.warehouse" onclick="app.closeToolsMenu(); app.openConfig()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-gear w-4 text-rose-500"></i> Almacén y racks</button>
+                    <button data-perm="catalog.manage" onclick="app.closeToolsMenu(); app.openCatalog()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-box-open w-4 text-rose-500"></i> Maestro de artículos</button>
+                    <button data-perm="catalog.manage" onclick="app.closeToolsMenu(); app.openCategories()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-sitemap w-4 text-rose-500"></i> Categorías</button>
+                    <button data-perm="users.manage" onclick="app.closeToolsMenu(); app.openUsers()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5"><i class="fa-solid fa-users-gear w-4 text-rose-500"></i> Usuarios</button>
+                </div>
+            </div>
 
             <button onclick="app.toggleDarkMode()" class="desk-only bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 w-8 h-8 rounded-xl text-xs flex items-center justify-center transition" title="Cambiar tema">
                 <i class="fa-solid fa-moon dark:hidden text-slate-700"></i>
@@ -338,69 +337,77 @@
             </div>
 
             <!-- KPIs -->
-            <div class="p-4 border-b border-slate-200 dark:border-slate-800">
-                <div class="flex items-center justify-between mb-3">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
                     <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-chart-pie text-brand-500"></i> Telemetría de Capacidad
+                        <i class="fa-solid fa-warehouse text-brand-500"></i> Ocupación del almacén
                     </h2>
-                    <button data-perm="stock.reset" onclick="app.askResetWarehouse()" class="text-[11px] text-rose-500 hover:text-rose-400 font-semibold flex items-center gap-1 transition" title="Vaciar todo el almacén (solo administrador)">
+                    <button data-perm="stock.reset" onclick="app.askResetWarehouse()" class="text-[10px] text-slate-400 hover:text-rose-500 font-semibold flex items-center gap-1 transition" title="Vaciar todo el almacén (solo administrador)">
                         <i class="fa-solid fa-trash-can text-[10px]"></i> Vaciar
                     </button>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800">
-                        <div class="text-slate-400 text-[10px] font-medium">Posiciones</div>
-                        <div id="stat-total-cap" class="text-lg font-extrabold font-mono text-slate-800 dark:text-white">0</div>
+                <div class="flex items-end justify-between">
+                    <div>
+                        <div id="stat-total-pct" class="text-3xl font-extrabold font-mono text-slate-900 dark:text-white leading-none">0.0%</div>
+                        <div class="text-[11px] text-slate-500 mt-1"><span id="stat-total-occ" class="font-bold text-blue-600 dark:text-blue-400">0</span> ocupadas · <span id="stat-total-free" class="font-bold text-emerald-600 dark:text-emerald-400">0</span> libres · <span id="stat-total-cap">0</span> en total</div>
                     </div>
-                    <div class="bg-blue-50/70 dark:bg-blue-950/30 p-2.5 rounded-xl border border-blue-200/60 dark:border-blue-900/40">
-                        <div class="text-blue-600 dark:text-blue-400 text-[10px] font-medium">Ocupados</div>
-                        <div id="stat-total-occ" class="text-lg font-extrabold font-mono text-blue-600 dark:text-blue-400">0</div>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                    <div id="stat-progress-bar" class="bg-gradient-to-r from-brand-600 to-brand-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl px-3 py-2 border border-slate-200/70 dark:border-slate-800">
+                        <div class="text-slate-400">Stock total</div>
+                        <div id="stat-total-units" class="font-mono font-bold text-slate-800 dark:text-slate-200 truncate">—</div>
                     </div>
-                    <div class="bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5 rounded-xl border border-emerald-200/60 dark:border-emerald-900/40">
-                        <div class="text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">Disponibles</div>
-                        <div id="stat-total-free" class="text-lg font-extrabold font-mono text-emerald-600 dark:text-emerald-400">0</div>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl px-3 py-2 border border-slate-200/70 dark:border-slate-800">
+                        <div class="text-slate-400">Productos en stock</div>
+                        <div id="stat-unique-skus" class="font-mono font-bold text-slate-800 dark:text-slate-200">0</div>
                     </div>
                 </div>
 
-                <div class="bg-slate-50 dark:bg-slate-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-slate-800 mt-2">
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">Cantidad total por unidad de medida:</div>
-                    <div id="stat-total-units" class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">—</div>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-800/40 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-slate-800 flex items-center justify-between mt-2">
-                    <span class="text-[11px] text-slate-500 dark:text-slate-400">SKUs en stock / en maestro:</span>
-                    <span id="stat-unique-skus" class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">0</span>
+                <!-- Alertas de vencimiento -->
+                <div id="venc-alerts" class="grid grid-cols-2 gap-2 text-[11px]" style="display:none">
+                    <button onclick="app.openSummary('vencido')" class="text-left rounded-xl px-3 py-2 border border-rose-500/30 bg-rose-500/5 hover:bg-rose-500/10 transition">
+                        <div class="text-rose-500 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Vencidos</div>
+                        <div id="stat-vencidos" class="font-mono font-extrabold text-rose-600 text-base">0</div>
+                    </button>
+                    <button onclick="app.openSummary('por_vencer')" class="text-left rounded-xl px-3 py-2 border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 transition">
+                        <div class="text-amber-600 font-semibold"><i class="fa-solid fa-hourglass-half mr-1"></i>Por vencer (90 días)</div>
+                        <div id="stat-por-vencer" class="font-mono font-extrabold text-amber-600 text-base">0</div>
+                    </button>
                 </div>
 
-                <div class="mt-3">
-                    <div class="flex justify-between text-xs font-semibold mb-1">
-                        <span class="text-slate-500 dark:text-slate-400 text-[11px]">Factor de Utilización</span>
-                        <span id="stat-total-pct" class="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">0.0%</span>
-                    </div>
-                    <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-                        <div id="stat-progress-bar" class="bg-gradient-to-r from-brand-600 to-brand-400 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                </div>
+                <button onclick="app.openSummary()" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-600/30 hover:bg-emerald-600 hover:text-white transition">
+                    <i class="fa-solid fa-boxes-stacked mr-1"></i> Ver resumen por producto y lote
+                </button>
             </div>
 
             <!-- Stock por Categoría -->
             <div class="p-4 border-b border-slate-200 dark:border-slate-800">
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-tags text-brand-500"></i> Stock por Categoría
+                        <i class="fa-solid fa-tags text-brand-500"></i> Stock por categoría
                     </h2>
                     <span class="text-[10px] text-slate-400">Clic para filtrar</span>
                 </div>
                 <div id="category-summary-list" class="space-y-1.5"></div>
             </div>
 
-            <!-- Filtros -->
-            <div class="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
-                <div class="flex items-center justify-between">
+            <!-- Filtros (plegable) -->
+            <details id="filters-box" class="group border-b border-slate-200 dark:border-slate-800">
+                <summary class="list-none cursor-pointer select-none px-4 py-3 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-sliders text-brand-500"></i> Filtros & Capas 3D
+                        <i class="fa-solid fa-sliders text-brand-500"></i> Filtros y vista 3D
+                        <span id="filters-active-dot" class="hidden w-1.5 h-1.5 rounded-full bg-brand-500"></span>
                     </h2>
-                    <button onclick="app.resetFilters()" class="text-[11px] text-brand-600 dark:text-brand-400 hover:underline font-medium">Restablecer</button>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition group-open:rotate-180"></i>
+                </summary>
+                <div class="px-4 pb-4 space-y-3">
+                <div class="flex justify-end -mt-1">
+                    <button onclick="app.resetFilters()" class="text-[11px] text-brand-600 dark:text-brand-400 hover:underline font-medium">Restablecer filtros</button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -447,16 +454,17 @@
                     <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Subcategoría</label>
                     <select id="filter-subcategory" onchange="app.applyFilters()" disabled class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-medium outline-none disabled:opacity-50"><option value="all">— Elige una categoría —</option></select>
                 </div>
-            </div>
-
-            <!-- Desglose por Rack -->
-            <div class="p-4 flex-1 flex flex-col min-h-[180px]">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Desglose por Rack</h2>
-                    <span class="text-[10px] text-slate-400">Clic para enfocar</span>
                 </div>
-                <div id="rack-summary-list" class="space-y-2 flex-1 overflow-y-auto pr-1"></div>
-            </div>
+            </details>
+
+            <!-- Desglose por Rack (plegable) -->
+            <details class="group flex-1" open>
+                <summary class="list-none cursor-pointer select-none px-4 py-3 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-brand-500"></i> Ocupación por rack</h2>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition group-open:rotate-180"></i>
+                </summary>
+                <div id="rack-summary-list" class="space-y-2 px-4 pb-4"></div>
+            </details>
 
             <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-900/90 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
                 <div class="min-w-0">
@@ -482,13 +490,8 @@
                 <button onclick="app.toggleInventoryDrawer()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30 hover:bg-brand-500 hover:text-white flex items-center gap-1.5 transition"><i class="fa-solid fa-list-check"></i> <span class="hidden md:inline">Explorador</span></button>
             </div>
 
-            <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-slate-200 px-3.5 py-2.5 rounded-2xl text-xs shadow-xl border border-slate-800 pointer-events-none hidden sm:block">
-                <div class="font-bold mb-1 text-white flex items-center gap-1.5"><i class="fa-solid fa-compass text-brand-400"></i> Navegación 3D</div>
-                <div class="text-[11px] text-slate-400 space-y-0.5">
-                    <div><span class="text-slate-200 font-medium">Orbitar:</span> Clic Izq + Arrastrar</div>
-                    <div><span class="text-slate-200 font-medium">Paneo:</span> Clic Der + Arrastrar</div>
-                    <div><span class="text-slate-200 font-medium">Inspeccionar:</span> Clic en Celda / Pallet</div>
-                </div>
+            <div class="absolute top-4 left-4 z-20 hidden sm:block" title="Orbitar: clic izquierdo y arrastrar · Mover: clic derecho y arrastrar · Acercar: rueda del mouse · Ver detalle: clic en un pallet">
+                <span class="w-8 h-8 rounded-xl bg-slate-900/70 border border-slate-700/80 text-slate-300 flex items-center justify-center text-xs cursor-help"><i class="fa-solid fa-circle-question"></i></span>
             </div>
 
             <div id="legend-3d" class="absolute bottom-4 left-4 bg-slate-900/85 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl text-xs shadow-xl border border-slate-800 flex flex-wrap items-center gap-4 z-10 max-w-[calc(100%-2rem)]"></div>
@@ -540,6 +543,10 @@
                             placeholder="Buscar SKU, lote, producto o ubicación"
                             class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
+                    <button onclick="app.openSummary()" class="w-full py-3 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 text-sm font-bold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-boxes-stacked"></i> Resumen por producto y lote
+                        <span id="m-venc-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-5 text-center"></span>
+                    </button>
                     <div id="m-results" class="space-y-2"></div>
                     <div id="m-recent-wrap">
                         <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Actividad reciente</h3>
@@ -647,7 +654,7 @@
                                 <th class="py-2 px-3 font-semibold text-right">Cantidad</th>
                                 <th class="py-2 px-3 font-semibold">U.M.</th>
                                 <th class="py-2 px-3 font-semibold">Lote</th>
-                                <th class="py-2 px-3 font-semibold">Ingreso</th>
+                                <th class="py-2 px-3 font-semibold">Vencimiento</th>
                                 <th class="py-2 px-3 font-semibold text-center">Acciones</th>
                             </tr>
                         </thead>
@@ -749,7 +756,7 @@
                             </div>
                         </div>
                         <div>
-                            <label class="lbl">Fecha</label>
+                            <label class="lbl">Fecha ingreso</label>
                             <input id="in-fecha" type="date" class="inp">
                         </div>
                     </div>
@@ -761,6 +768,16 @@
                         <div>
                             <label class="lbl">Observación / Guía</label>
                             <input id="in-obs" class="inp" placeholder="Ej: GR 001-2345">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="lbl">Fecha de fabricación</label>
+                            <input id="in-fab" type="date" class="inp">
+                        </div>
+                        <div>
+                            <label class="lbl">Fecha de vencimiento</label>
+                            <input id="in-venc" type="date" class="inp">
                         </div>
                     </div>
                     <button onclick="app.registrarIngreso()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-md transition"><i class="fa-solid fa-check mr-1"></i> Registrar ingreso</button>
@@ -837,8 +854,18 @@
                                 <input id="ad-lote" class="inp font-mono uppercase">
                             </div>
                             <div>
-                                <label class="lbl">Fecha</label>
+                                <label class="lbl">Fecha ingreso</label>
                                 <input id="ad-fecha" type="date" class="inp">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="lbl">Fecha de fabricación</label>
+                                <input id="ad-fab" type="date" class="inp">
+                            </div>
+                            <div>
+                                <label class="lbl">Fecha de vencimiento</label>
+                                <input id="ad-venc" type="date" class="inp">
                             </div>
                         </div>
                         <div class="flex gap-2 flex-wrap">
@@ -854,6 +881,56 @@
                 <button type="button" onclick="app.focusCurrentModalPosition()" class="px-3 py-2 rounded-xl text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 flex items-center gap-1.5 transition"><i class="fa-solid fa-location-crosshairs"></i> Enfocar 3D</button>
                 <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">Cerrar</button>
             </div>
+        </div>
+    </div>
+
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: RESUMEN DEL ALMACÉN (por producto y lote, sin racks)           -->
+    <!-- ===================================================================== -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center sm:p-4">
+        <div class="bg-white dark:bg-slate-900 sm:rounded-2xl shadow-2xl w-full max-w-6xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col border border-slate-200 dark:border-slate-800">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start gap-3">
+                <div class="min-w-0">
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white"><i class="fa-solid fa-boxes-stacked text-emerald-500 mr-2"></i>Resumen del almacén</h3>
+                    <p class="hidden sm:block text-xs text-slate-500 mt-0.5">Cuánto tienes de cada producto y en qué lotes, sumando todas las ubicaciones. Los lotes se ordenan del que vence primero al último.</p>
+                </div>
+                <button data-perm="export" onclick="app.exportSummaryExcel()" class="ml-auto shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap"><i class="fa-solid fa-file-excel mr-1"></i><span class="hidden sm:inline">Descargar Excel</span></button>
+                <button onclick="app.closeSummary()" class="shrink-0 text-slate-400 hover:text-rose-500 text-xl px-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="px-4 sm:px-5 py-3 grid grid-cols-4 gap-2 border-b border-slate-200 dark:border-slate-800">
+                <div class="rounded-xl px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
+                    <div class="text-[10px] sm:text-[11px] text-slate-500">Productos</div><div id="sm-k-prod" class="text-lg sm:text-xl font-extrabold font-mono">0</div>
+                </div>
+                <div class="rounded-xl px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
+                    <div class="text-[10px] sm:text-[11px] text-slate-500">Lotes</div><div id="sm-k-lotes" class="text-lg sm:text-xl font-extrabold font-mono">0</div>
+                </div>
+                <button onclick="app.setSummaryFilter('vencido')" class="text-left rounded-xl px-3 py-2 bg-rose-500/5 border border-rose-500/30 hover:bg-rose-500/10">
+                    <div class="text-[10px] sm:text-[11px] text-rose-500 font-semibold">Vencidos</div><div id="sm-k-venc" class="text-lg sm:text-xl font-extrabold font-mono text-rose-600">0</div>
+                </button>
+                <button onclick="app.setSummaryFilter('por_vencer')" class="text-left rounded-xl px-3 py-2 bg-amber-500/5 border border-amber-500/30 hover:bg-amber-500/10">
+                    <div class="text-[10px] sm:text-[11px] text-amber-600 font-semibold">Por vencer<span class="hidden sm:inline"> (90 días)</span></div><div id="sm-k-pv" class="text-lg sm:text-xl font-extrabold font-mono text-amber-600">0</div>
+                </button>
+            </div>
+
+            <div class="px-4 sm:px-5 py-3 flex flex-wrap gap-2 items-center border-b border-slate-200 dark:border-slate-800">
+                <div class="relative flex-1 min-w-full sm:min-w-[200px]">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="sm-search" type="search" oninput="app.renderSummary()" placeholder="Buscar producto, SKU o lote" class="inp pl-8">
+                </div>
+                <select id="sm-cat" onchange="app.renderSummary()" class="inp w-auto flex-1 sm:flex-none"></select>
+                <select id="sm-estado" onchange="app.renderSummary()" class="inp w-auto flex-1 sm:flex-none">
+                    <option value="all">Todos los lotes</option>
+                    <option value="vencido">Vencidos</option>
+                    <option value="por_vencer">Vencen en 90 días</option>
+                    <option value="vigente">Vigentes</option>
+                    <option value="sin_fecha">Sin fecha de vencimiento</option>
+                </select>
+                <button onclick="app.toggleSummaryAll()" id="sm-toggle-all" class="hidden sm:block px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"><i class="fa-solid fa-up-down mr-1"></i>Contraer todo</button>
+            </div>
+
+            <div id="sm-list" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/60 dark:bg-slate-950/40"></div>
         </div>
     </div>
 
@@ -1649,6 +1726,7 @@ async function submitChangePassword(event) {
 // =============================================================================
 // Marca de categoría para un pallet mixto con productos de distintas categorías
 const MIXTO = '__MIXTO__';
+const VENC_ALERTA_DIAS = 90;   // días de anticipación para avisar 'por vencer'
 
 class WarehouseApp {
     constructor() {
@@ -1754,7 +1832,8 @@ class WarehouseApp {
             presentacion: row.presentacion || '', contenido: Number(row.contenido) || 0, descripcion: row.descripcion || '', categoria: row.categoria || '',
             subcategoria: row.subcategoria || '',
             unidad: row.unidad || 'UNI', cantidad: Number(row.cantidad) || 0, lote: row.lote || '',
-            fecha_ingreso: row.fecha_ingreso || '', actualizado_por: row.actualizado_por || ''
+            fecha_ingreso: row.fecha_ingreso || '', actualizado_por: row.actualizado_por || '',
+            fecha_fabricacion: String(row.fecha_fabricacion || '').slice(0, 10), fecha_vencimiento: String(row.fecha_vencimiento || '').slice(0, 10)
         };
     }
 
@@ -1788,7 +1867,8 @@ class WarehouseApp {
         if (!item.mixto) {
             const l = lines[0];
             Object.assign(item, { sku: l.sku, descripcion: l.descripcion, categoria: l.categoria, subcategoria: l.subcategoria,
-                unidad: l.unidad, cantidad: l.cantidad, lote: l.lote, fecha_ingreso: l.fecha_ingreso, actualizado_por: l.actualizado_por });
+                unidad: l.unidad, cantidad: l.cantidad, lote: l.lote, fecha_ingreso: l.fecha_ingreso, actualizado_por: l.actualizado_por,
+                fecha_fabricacion: l.fecha_fabricacion, fecha_vencimiento: l.fecha_vencimiento });
             return item;
         }
         const uniq = (f) => [...new Set(lines.map(f))];
@@ -1801,7 +1881,8 @@ class WarehouseApp {
             subcategoria: subs.length === 1 ? subs[0] : '',
             unidad: ums.length === 1 ? ums[0] : '',
             cantidad: ums.length === 1 ? this.round3(lines.reduce((acc, l) => acc + l.cantidad, 0)) : 0,
-            lote: lotes.join(', '), fecha_ingreso: fechas[0] || '', actualizado_por: ''
+            lote: lotes.join(', '), fecha_ingreso: fechas[0] || '', actualizado_por: '',
+            fecha_fabricacion: '', fecha_vencimiento: lines.map(l => l.fecha_vencimiento).filter(Boolean).sort()[0] || ''
         });
         return item;
     }
@@ -1809,6 +1890,47 @@ class WarehouseApp {
     /** Recorre todas las líneas de stock (un pallet mixto aporta varias) */
     forEachLine(cb) {
         this.inventory.forEach(item => { if (item.estado === 'occupied') (item.lineas || []).forEach(l => cb(l, item)); });
+    }
+
+    /** Días que faltan para una fecha (negativo = ya pasó). null si no hay fecha */
+    daysUntil(dateStr) {
+        if (!dateStr) return null;
+        const [y, m, d] = String(dateStr).slice(0, 10).split('-').map(Number);
+        if (!y || !m || !d) return null;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        return Math.round((new Date(y, m - 1, d) - today) / 86400000);
+    }
+
+    /** dd/mm/aaaa */
+    fmtDate(dateStr) {
+        if (!dateStr) return '';
+        const [y, m, d] = String(dateStr).slice(0, 10).split('-');
+        return d && m && y ? `${d}/${m}/${y}` : String(dateStr);
+    }
+
+    /** Estado de vencimiento: vencido, por_vencer (90 días), vigente o sin_fecha */
+    vencInfo(dateStr) {
+        const days = this.daysUntil(dateStr);
+        if (days === null) return { key: 'sin_fecha', days, label: 'Sin fecha', cls: 'bg-slate-200/70 text-slate-500 dark:bg-slate-700/60 dark:text-slate-300' };
+        if (days < 0) return { key: 'vencido', days, label: `Vencido hace ${-days} día${days === -1 ? '' : 's'}`, cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' };
+        if (days === 0) return { key: 'por_vencer', days, label: 'Vence hoy', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' };
+        if (days <= 30) return { key: 'por_vencer', days, label: `Vence en ${days} día${days === 1 ? '' : 's'}`, cls: 'bg-orange-500/15 text-orange-600 dark:text-orange-400' };
+        if (days <= VENC_ALERTA_DIAS) return { key: 'por_vencer', days, label: `Vence en ${days} días`, cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' };
+        return { key: 'vigente', days, label: 'Vigente', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' };
+    }
+
+    vencBadge(dateStr, withDate = false) {
+        const v = this.vencInfo(dateStr);
+        if (v.key === 'sin_fecha' && !withDate) return '';
+        return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${v.cls}">${withDate && dateStr ? this.fmtDate(dateStr) + ' · ' : ''}${v.label}</span>`;
+    }
+
+    /** Valida y lee fabricación / vencimiento de un formulario ('in' o 'ad') */
+    dateFields(prefix) {
+        const fab = document.getElementById(`${prefix}-fab`).value || null;
+        const venc = document.getElementById(`${prefix}-venc`).value || null;
+        if (fab && venc && venc < fab) { this.showToast('La fecha de vencimiento no puede ser anterior a la de fabricación.', 'error'); return null; }
+        return { fab, venc };
     }
 
     /** Presentación de una línea: "50 Saco × 20 Kg" (o solo "Granel"; vacío si no tiene) */
@@ -2056,6 +2178,9 @@ class WarehouseApp {
     toggleUserMenu() {
         document.getElementById('user-menu').classList.toggle('hidden');
     }
+
+    toggleToolsMenu() { document.getElementById('tools-menu').classList.toggle('hidden'); }
+    closeToolsMenu() { document.getElementById('tools-menu')?.classList.add('hidden'); }
 
     openPermissionsInfo() {
         document.getElementById('user-menu').classList.add('hidden');
@@ -2581,10 +2706,14 @@ class WarehouseApp {
             if (!menu.classList.contains('hidden') && !e.target.closest('#user-menu') && !e.target.closest('[onclick="app.toggleUserMenu()"]')) {
                 menu.classList.add('hidden');
             }
+            const tools = document.getElementById('tools-menu');
+            if (tools && !tools.classList.contains('hidden') && !e.target.closest('#tools-menu') && !e.target.closest('#btn-tools')) {
+                tools.classList.add('hidden');
+            }
         });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                ['stock-modal', 'config-modal', 'catalog-modal', 'categories-modal', 'users-modal', 'perms-modal', 'compare-history-modal', 'history-modal', 'confirm-modal']
+                ['summary-modal', 'stock-modal', 'config-modal', 'catalog-modal', 'categories-modal', 'users-modal', 'perms-modal', 'compare-history-modal', 'history-modal', 'confirm-modal']
                     .forEach(id => { const el = document.getElementById(id); if (!el.classList.contains('hidden')) closeModalById(id); });
             }
         });
@@ -2803,7 +2932,8 @@ class WarehouseApp {
         document.getElementById('stat-total-occ').innerText = occupiedCount.toLocaleString('es-PE');
         document.getElementById('stat-total-free').innerText = (totalCap - occupiedCount).toLocaleString('es-PE');
         document.getElementById('stat-total-units').innerText = this.fmtByUnit(qtyByUnit);
-        document.getElementById('stat-unique-skus').innerText = `${uniqueSkus.size} / ${this.catalog.size}`;
+        document.getElementById('stat-unique-skus').innerText = `${uniqueSkus.size} de ${this.catalog.size} artículos`;
+        this.updateVencAlerts();
         document.getElementById('stat-total-pct').innerText = `${pct}%`;
         document.getElementById('stat-progress-bar').style.width = `${pct}%`;
 
@@ -2858,8 +2988,13 @@ class WarehouseApp {
         const rows = this.categories.map(c => ({ key: c.key, label: c.key, icon: c.icon, color: c.css }));
         if (stats.__none__.pallets > 0) rows.push({ key: '__none__', label: 'SIN CATEGORÍA', icon: 'fa-circle-question', color: '#64748b' });
         if (!rows.length) { container.innerHTML = '<div class="text-[11px] text-slate-400">Aún no hay categorías.</div>'; return; }
+        // Solo se muestran las categorías con stock (y la filtrada); las vacías quedan en una línea al final
+        const withStock = rows.filter(r => stats[r.key].pallets > 0 || active === r.key);
+        const emptyCount = rows.length - withStock.length;
+        const emptyNote = emptyCount ? `<div class="text-[10px] text-slate-400 pt-1">${emptyCount} categoría${emptyCount === 1 ? '' : 's'} sin stock</div>` : '';
+        if (!withStock.length) { container.innerHTML = '<div class="text-[11px] text-slate-400">No hay stock registrado todavía.</div>'; return; }
 
-        container.innerHTML = rows.map(r => {
+        container.innerHTML = withStock.map(r => {
             const st = stats[r.key];
             const pct = totalPallets ? (st.pallets / totalPallets * 100) : 0;
             const isActive = active === r.key;
@@ -2873,7 +3008,7 @@ class WarehouseApp {
                 <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden"><div class="h-1.5 rounded-full" style="background:${r.color};width:${pct.toFixed(1)}%"></div></div>
                 <div class="mt-1 text-[10px] font-mono text-slate-500 dark:text-slate-400">${this.fmtByUnit(st.units)}</div>
             </div>`;
-        }).join('');
+        }).join('') + emptyNote;
     }
 
     toggleInventoryDrawer() {
@@ -2922,7 +3057,7 @@ class WarehouseApp {
                 <td class="py-2 px-3 font-mono text-right font-bold">${isOcc ? this.fmtQty(l.cantidad) : 0}</td>
                 <td class="py-2 px-3">${isOcc ? `<span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-mono font-bold" title="${this.unitName(l.unidad)}">${esc(l.unidad || 'UNI')}</span>` : '<span class="text-slate-400">—</span>'}</td>
                 <td class="py-2 px-3 font-mono text-slate-500">${isOcc ? (esc(l.lote) || '—') : '—'}</td>
-                <td class="py-2 px-3 text-slate-500">${isOcc ? (esc(l.fecha_ingreso) || '—') : '—'}</td>
+                <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${isOcc && l.fecha_vencimiento ? this.vencBadge(l.fecha_vencimiento, true) : '—'}</td>
                 <td class="py-2 px-3 text-center whitespace-nowrap space-x-1">
                     <button onclick="app.focusOnPosition('${item.id_posicion}')" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-[11px] transition" title="Ver en 3D"><i class="fa-solid fa-crosshairs"></i></button>
                     <button onclick="app.openModal('${item.id_posicion}')" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-[11px] transition" title="${canMove ? 'Movimiento de stock' : 'Ver detalle'}"><i class="fa-solid ${canMove ? 'fa-pen' : 'fa-eye'}"></i></button>
@@ -2964,7 +3099,7 @@ class WarehouseApp {
         document.getElementById('in-mixed-note').classList.add('hidden');
         document.getElementById('in-title').innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Ingreso de pallet';
         if (canMove) {
-            ['in-article', 'in-qty', 'in-lote', 'in-obs', 'in-pres', 'in-cont', 'in-env'].forEach(id => document.getElementById(id).value = '');
+            ['in-article', 'in-qty', 'in-lote', 'in-obs', 'in-pres', 'in-cont', 'in-env', 'in-fab', 'in-venc'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('in-fecha').value = new Date().toISOString().split('T')[0];
             document.getElementById('in-no-catalog').classList.toggle('hidden', this.catalog.size > 0);
             document.getElementById('in-no-catalog-msg').innerText = this.can('catalog.manage')
@@ -3018,8 +3153,11 @@ class WarehouseApp {
                 </div>
                 <div class="grid grid-cols-2 gap-2 mt-2 text-[11px]">
                     <div><span class="text-slate-400">Lote:</span> <span class="font-mono font-bold">${esc(l.lote) || '—'}</span></div>
-                    <div><span class="text-slate-400">Ingreso:</span> <span class="font-mono font-bold">${esc(l.fecha_ingreso) || '—'}</span></div>
+                    <div><span class="text-slate-400">Ingreso:</span> <span class="font-mono font-bold">${this.fmtDate(l.fecha_ingreso) || '—'}</span></div>
+                    <div><span class="text-slate-400">Fabricación:</span> <span class="font-mono font-bold">${this.fmtDate(l.fecha_fabricacion) || '—'}</span></div>
+                    <div><span class="text-slate-400">Vence:</span> <span class="font-mono font-bold">${this.fmtDate(l.fecha_vencimiento) || '—'}</span></div>
                 </div>
+                ${l.fecha_vencimiento ? `<div class="mt-1.5">${this.vencBadge(l.fecha_vencimiento)}</div>` : ''}
             </div>`;
         }).join('');
     }
@@ -3060,6 +3198,8 @@ class WarehouseApp {
         document.getElementById('ad-qty').value = l ? l.cantidad : '';
         document.getElementById('ad-lote').value = l ? l.lote : '';
         document.getElementById('ad-fecha').value = l ? l.fecha_ingreso : '';
+        document.getElementById('ad-fab').value = l ? (l.fecha_fabricacion || '') : '';
+        document.getElementById('ad-venc').value = l ? (l.fecha_vencimiento || '') : '';
         document.getElementById('ad-pres').value = l ? l.presentacion : '';
         document.getElementById('ad-cont').value = l && l.contenido > 0 ? l.contenido : '';
         document.getElementById('ad-env').value = l && l.contenido > 0 ? this.round3(l.cantidad / l.contenido) : '';
@@ -3109,8 +3249,11 @@ class WarehouseApp {
         const wasOcc = this.inventory.get(posId)?.estado === 'occupied';
         const pf = this.presFields('in');
         if (pf.cont > 0 && !pf.pres) return this.showToast('Escribe la presentación (ej. Saco, Bidón) o deja vacío el contenido por envase.', 'error');
+        const df = this.dateFields('in');
+        if (!df) return;
         const res = await this.rpc('fn_ingreso', {
             p_presentacion: pf.pres, p_contenido: pf.cont,
+            p_fabricacion: df.fab, p_vencimiento: df.venc,
             p_pos: posId, p_sku: art.sku, p_cant: qty,
             p_lote: document.getElementById('in-lote').value.trim().toUpperCase(),
             p_fecha: document.getElementById('in-fecha').value || null,
@@ -3218,8 +3361,11 @@ class WarehouseApp {
         if (!(qty > 0)) return this.showToast('La cantidad debe ser mayor a 0. Para quitarlo usa "Quitar este producto" o "Liberar posición".', 'error');
         const pf = this.presFields('ad');
         if (pf.cont > 0 && !pf.pres) return this.showToast('Escribe la presentación (ej. Saco, Bidón) o deja vacío el contenido por envase.', 'error');
+        const df = this.dateFields('ad');
+        if (!df) return;
         const res = await this.rpc('fn_ajuste', {
             p_presentacion: pf.pres, p_contenido: pf.cont,
+            p_fabricacion: df.fab, p_vencimiento: df.venc,
             p_pos: posId, p_sku: art.sku, p_cant: qty,
             p_lote: document.getElementById('ad-lote').value.trim().toUpperCase(),
             p_fecha: document.getElementById('ad-fecha').value || null,
@@ -4007,19 +4153,228 @@ class WarehouseApp {
     }
 
     // =========================================================================
+    // 9b. RESUMEN DEL ALMACÉN: total por producto y por lote (sin racks)
+    // =========================================================================
+    /** Agrupa todo el stock por SKU y lote. Los lotes van ordenados por vencimiento (el que vence primero arriba) */
+    buildLotSummary() {
+        const prods = new Map();
+        this.forEachLine((l, item) => {
+            let p = prods.get(l.sku);
+            if (!p) {
+                const art = this.catalog.get(l.sku);
+                p = { sku: l.sku, descripcion: l.descripcion || art?.descripcion || '', categoria: l.categoria, subcategoria: l.subcategoria,
+                      unidad: l.unidad || 'UNI', total: 0, lotes: new Map(), pallets: new Set() };
+                prods.set(l.sku, p);
+            }
+            p.total += l.cantidad;
+            p.pallets.add(item.id_posicion);
+            const key = l.lote || '';
+            let lt = p.lotes.get(key);
+            if (!lt) {
+                lt = { lote: key, cantidad: 0, fab: '', venc: '', pres: new Map(), pallets: new Set(), ingreso: '' };
+                p.lotes.set(key, lt);
+            }
+            lt.cantidad += l.cantidad;
+            lt.pallets.add(item.id_posicion);
+            if (l.fecha_fabricacion && (!lt.fab || l.fecha_fabricacion < lt.fab)) lt.fab = l.fecha_fabricacion;
+            if (l.fecha_vencimiento && (!lt.venc || l.fecha_vencimiento < lt.venc)) lt.venc = l.fecha_vencimiento;
+            if (l.fecha_ingreso && (!lt.ingreso || l.fecha_ingreso < lt.ingreso)) lt.ingreso = l.fecha_ingreso;
+            const pk = l.contenido > 0 ? `${l.presentacion}|${l.contenido}` : (l.presentacion ? `${l.presentacion}|0` : '');
+            if (pk) {
+                const pr = lt.pres.get(pk) || { presentacion: l.presentacion, contenido: l.contenido, cantidad: 0 };
+                pr.cantidad += l.cantidad;
+                lt.pres.set(pk, pr);
+            }
+        });
+        const list = Array.from(prods.values()).map(p => {
+            p.total = this.round3(p.total);
+            p.lotes = Array.from(p.lotes.values()).map(lt => ({ ...lt, cantidad: this.round3(lt.cantidad), estado: this.vencInfo(lt.venc) }))
+                .sort((a, b) => (a.venc || '9999') < (b.venc || '9999') ? -1 : (a.venc || '9999') > (b.venc || '9999') ? 1 : a.lote.localeCompare(b.lote));
+            p.proxVenc = p.lotes.map(lt => lt.venc).filter(Boolean).sort()[0] || '';
+            return p;
+        });
+        return list.sort((a, b) => (a.descripcion || a.sku).localeCompare(b.descripcion || b.sku, 'es'));
+    }
+
+    presText(pr, um) {
+        if (pr.contenido > 0) return `${this.fmtQty(this.round3(pr.cantidad / pr.contenido))} ${esc(pr.presentacion || 'envase')} × ${this.fmtQty(pr.contenido)} ${esc(um)}`;
+        return `${esc(pr.presentacion)}: ${this.fmtQty(this.round3(pr.cantidad))} ${esc(um)}`;
+    }
+
+    updateVencAlerts() {
+        let venc = 0, pv = 0;
+        const seen = new Set();
+        this.forEachLine(l => {
+            if (!l.fecha_vencimiento) return;
+            const k = `${l.sku}|${l.lote}`;
+            if (seen.has(k)) return;
+            const v = this.vencInfo(l.fecha_vencimiento);
+            if (v.key === 'vencido') { venc++; seen.add(k); }
+            else if (v.key === 'por_vencer') { pv++; seen.add(k); }
+        });
+        const box = document.getElementById('venc-alerts');
+        if (box) box.style.display = (venc || pv) ? 'grid' : 'none';
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        set('stat-vencidos', venc);
+        set('stat-por-vencer', pv);
+        ['hdr-venc-badge', 'm-venc-badge'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('hidden', !venc);
+            el.innerText = venc;
+            el.title = `${venc} lote(s) vencido(s)`;
+        });
+    }
+
+    openSummary(estado = 'all') {
+        this.closeToolsMenu();
+        const sel = document.getElementById('sm-cat');
+        const cats = [...new Set(Array.from(this.inventory.values()).flatMap(i => (i.lineas || []).map(l => l.categoria)).filter(Boolean))].sort();
+        sel.innerHTML = '<option value="all">Todas las categorías</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        document.getElementById('sm-search').value = '';
+        document.getElementById('sm-estado').value = estado;
+        this.summaryCollapsed = false;
+        this.renderSummary();
+        openModalById('summary-modal');
+    }
+
+    closeSummary() { closeModalById('summary-modal'); }
+
+    setSummaryFilter(estado) {
+        const sel = document.getElementById('sm-estado');
+        sel.value = sel.value === estado ? 'all' : estado;
+        this.renderSummary();
+    }
+
+    toggleSummaryAll() {
+        this.summaryCollapsed = !this.summaryCollapsed;
+        document.querySelectorAll('#sm-list details').forEach(d => d.open = !this.summaryCollapsed);
+        document.getElementById('sm-toggle-all').innerHTML = `<i class="fa-solid fa-up-down mr-1"></i>${this.summaryCollapsed ? 'Expandir todo' : 'Contraer todo'}`;
+    }
+
+    renderSummary() {
+        const all = this.buildLotSummary();
+        const q = this.normText(document.getElementById('sm-search').value);
+        const cat = document.getElementById('sm-cat').value;
+        const est = document.getElementById('sm-estado').value;
+
+        let nLotes = 0, nVenc = 0, nPv = 0;
+        all.forEach(p => p.lotes.forEach(lt => { nLotes++; if (lt.estado.key === 'vencido') nVenc++; if (lt.estado.key === 'por_vencer') nPv++; }));
+        document.getElementById('sm-k-prod').innerText = all.length;
+        document.getElementById('sm-k-lotes').innerText = nLotes;
+        document.getElementById('sm-k-venc').innerText = nVenc;
+        document.getElementById('sm-k-pv').innerText = nPv;
+
+        const shown = [];
+        all.forEach(p => {
+            if (cat !== 'all' && p.categoria !== cat) return;
+            const prodMatch = !q || this.normText(`${p.sku} ${p.descripcion} ${p.categoria} ${p.subcategoria}`).includes(q);
+            const lotes = p.lotes.filter(lt => (est === 'all' || lt.estado.key === est) && (prodMatch || this.normText(lt.lote).includes(q)));
+            if (lotes.length) shown.push({ ...p, lotesShown: lotes });
+        });
+
+        const list = document.getElementById('sm-list');
+        if (!shown.length) {
+            list.innerHTML = `<div class="text-center text-sm text-slate-400 py-16"><i class="fa-solid fa-box-open text-3xl mb-3 block"></i>${all.length ? 'Ningún producto coincide con la búsqueda o el filtro.' : 'El almacén no tiene stock todavía.'}</div>`;
+            return;
+        }
+        const filtered = est !== 'all' || q;
+        list.innerHTML = shown.map(p => {
+            const um = p.unidad || 'UNI';
+            const sumShown = this.round3(p.lotesShown.reduce((a, lt) => a + lt.cantidad, 0));
+            const prox = p.proxVenc ? this.vencInfo(p.proxVenc) : null;
+            const rows = p.lotesShown.map(lt => {
+                const pres = Array.from(lt.pres.values());
+                return `<tr class="border-t border-slate-100 dark:border-slate-800">
+                    <td class="py-2 pr-3 font-mono font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">${esc(lt.lote) || '<span class="text-slate-400 font-normal italic">Sin lote</span>'}</td>
+                    <td class="py-2 pr-3 font-mono font-extrabold text-right whitespace-nowrap">${this.fmtQty(lt.cantidad)} <span class="text-[10px] text-slate-400">${esc(um)}</span></td>
+                    <td class="py-2 pr-3 text-slate-600 dark:text-slate-300">${pres.length ? pres.map(pr => `<div class="whitespace-nowrap">${this.presText(pr, um)}</div>`).join('') : '<span class="text-slate-400">Granel</span>'}</td>
+                    <td class="py-2 pr-3 font-mono whitespace-nowrap">${this.fmtDate(lt.fab) || '<span class="text-slate-400">—</span>'}</td>
+                    <td class="py-2 pr-3 font-mono whitespace-nowrap">${this.fmtDate(lt.venc) || '<span class="text-slate-400">—</span>'}</td>
+                    <td class="py-2 pr-3">${this.vencBadge(lt.venc, false) || '<span class="text-[10px] text-slate-400">Sin fecha</span>'}</td>
+                    <td class="py-2 text-right text-slate-500 whitespace-nowrap">${lt.pallets.size}</td>
+                </tr>`;
+            }).join('');
+            const cards = p.lotesShown.map(lt => {
+                const pres = Array.from(lt.pres.values());
+                return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono font-bold">${esc(lt.lote) || '<span class="text-slate-400 font-normal italic">Sin lote</span>'}</span>
+                        <span class="font-mono font-extrabold">${this.fmtQty(lt.cantidad)} <span class="text-[10px] text-slate-400">${esc(um)}</span></span>
+                    </div>
+                    <div class="text-slate-500 mt-0.5">${pres.length ? pres.map(pr => this.presText(pr, um)).join(' + ') : 'Granel'} · ${lt.pallets.size} pallet${lt.pallets.size === 1 ? '' : 's'}</div>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-slate-500">
+                        <span>Fab: <b class="font-mono text-slate-700 dark:text-slate-200">${this.fmtDate(lt.fab) || '—'}</b></span>
+                        <span>Vence: <b class="font-mono text-slate-700 dark:text-slate-200">${this.fmtDate(lt.venc) || '—'}</b></span>
+                        ${this.vencBadge(lt.venc)}
+                    </div>
+                </div>`;
+            }).join('');
+            return `<details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" ${this.summaryCollapsed ? '' : 'open'}>
+                <summary class="cursor-pointer select-none px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 transition group-open:rotate-90"></i>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${esc(p.descripcion) || esc(p.sku)}</div>
+                        <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-2 mt-0.5"><span class="font-mono font-bold">${esc(p.sku)}</span>${this.categoryBadge(p.categoria, p.subcategoria)}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-mono font-extrabold text-lg text-blue-600 dark:text-blue-400 leading-tight">${this.fmtQty(filtered ? sumShown : p.total)} <span class="text-xs">${esc(um)}</span></div>
+                        <div class="text-[11px] text-slate-500">${p.lotes.length} lote${p.lotes.length === 1 ? '' : 's'} · ${p.pallets.size} pallet${p.pallets.size === 1 ? '' : 's'}${filtered && sumShown !== p.total ? ` · total ${this.fmtQty(p.total)}` : ''}</div>
+                    </div>
+                    ${prox ? `<div class="w-full sm:w-auto sm:text-right text-[11px]"><div class="text-slate-400">Próximo vencimiento</div>${this.vencBadge(p.proxVenc, true)}</div>` : ''}
+                </summary>
+                <div class="px-4 pb-3 overflow-x-auto">
+                    <div class="sm:hidden space-y-2">${cards}</div>
+                    <table class="hidden sm:table w-full text-xs">
+                        <thead class="text-[10px] uppercase text-slate-400"><tr>
+                            <th class="text-left font-semibold py-1 pr-3">Lote</th><th class="text-right font-semibold py-1 pr-3">Cantidad</th>
+                            <th class="text-left font-semibold py-1 pr-3">Presentación</th><th class="text-left font-semibold py-1 pr-3">Fabricación</th>
+                            <th class="text-left font-semibold py-1 pr-3">Vencimiento</th><th class="text-left font-semibold py-1 pr-3">Estado</th>
+                            <th class="text-right font-semibold py-1">Pallets</th>
+                        </tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+            </details>`;
+        }).join('');
+    }
+
+    summaryExcelRows() {
+        const rows = [];
+        this.buildLotSummary().forEach(p => p.lotes.forEach(lt => rows.push({
+            SKU: p.sku, Descripcion: p.descripcion, Categoria: p.categoria || '', Subcategoria: p.subcategoria || '',
+            Lote: lt.lote || '(sin lote)', Cantidad: lt.cantidad, Unidad_Medida: p.unidad,
+            Presentacion: Array.from(lt.pres.values()).map(pr => pr.contenido > 0 ? `${this.fmtQty(this.round3(pr.cantidad / pr.contenido))} ${pr.presentacion || 'envase'} x ${this.fmtQty(pr.contenido)} ${p.unidad}` : pr.presentacion).join(' + ') || 'Granel',
+            Fecha_Fabricacion: lt.fab || '', Fecha_Vencimiento: lt.venc || '',
+            Dias_Para_Vencer: lt.estado.days ?? '', Estado: lt.estado.key === 'sin_fecha' ? 'Sin fecha' : lt.estado.label,
+            Pallets: lt.pallets.size, Total_Producto: p.total
+        })));
+        return rows;
+    }
+
+    exportSummaryExcel() {
+        if (!this.can('export')) return this.deny();
+        const rows = this.summaryExcelRows();
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ SKU: '(sin stock)' }]), 'Resumen_Lotes');
+        XLSX.writeFile(wb, `Resumen_Lotes_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    // =========================================================================
     // 10. EXCEL: PLANTILLA, IMPORTACIÓN Y REPORTE BI
     // =========================================================================
     /** Filas de Excel de una posición: una por producto (un pallet mixto repite el ID_Posicion) */
     positionRows(item, emptyQty = 0) {
         const base = { ID_Posicion: item.id_posicion, Rack: item.rack, Modulo: item.espacio, Nivel: item.piso, Posicion: item.posicion, Estado: item.estado };
         if (item.estado !== 'occupied') {
-            return [{ ...base, Categoria: '', Subcategoria: '', SKU: '', Descripcion: '', Cantidad: emptyQty, Unidad_Medida: '', Presentacion: '', Contenido_Envase: '', N_Envases: '', Lote: '', Fecha_Ingreso: '', Pallet_Mixto: '' }];
+            return [{ ...base, Categoria: '', Subcategoria: '', SKU: '', Descripcion: '', Cantidad: emptyQty, Unidad_Medida: '', Presentacion: '', Contenido_Envase: '', N_Envases: '', Lote: '', Fecha_Ingreso: '', Fecha_Fabricacion: '', Fecha_Vencimiento: '', Pallet_Mixto: '' }];
         }
         return item.lineas.map(l => ({
             ...base, Categoria: l.categoria || '', Subcategoria: l.subcategoria || '', SKU: l.sku || '', Descripcion: l.descripcion || '',
             Cantidad: l.cantidad, Unidad_Medida: l.unidad || '',
             Presentacion: l.presentacion || '', Contenido_Envase: l.contenido > 0 ? l.contenido : '', N_Envases: l.contenido > 0 ? this.round3(l.cantidad / l.contenido) : '',
             Lote: l.lote || '', Fecha_Ingreso: l.fecha_ingreso || '',
+            Fecha_Fabricacion: l.fecha_fabricacion || '', Fecha_Vencimiento: l.fecha_vencimiento || '',
             Pallet_Mixto: item.mixto ? 'SÍ' : ''
         }));
     }
@@ -4043,6 +4398,7 @@ class WarehouseApp {
             { Campo: 'Unidad_Medida', Valores_validos: 'UNI · Kg · Lt · Gr', Nota: 'Se acepta UND, KILOS, L, LITROS, G, GRAMOS' },
             { Campo: 'SKU', Valores_validos: 'Si no existe en el maestro, se crea al importar', Nota: 'Usa Categoria y Unidad_Medida de la fila' },
             { Campo: 'Presentacion / Contenido_Envase', Valores_validos: 'Ej: Saco y 20 (sacos de 20 en la unidad del artículo). Vacío = a granel', Nota: 'Cantidad es siempre el total (ej. 1000 Kg). N_Envases es informativo: se calcula solo' },
+            { Campo: 'Fecha_Fabricacion / Fecha_Vencimiento', Valores_validos: 'Fecha (ej. 2026-12-31 o 31/12/2026)', Nota: 'Opcionales. Sirven para el resumen por lotes y las alertas de vencimiento' },
             { Campo: 'Pallet mixto', Valores_validos: 'Repite el mismo ID_Posicion en varias filas, una por producto y lote', Nota: 'Cada posición del archivo se reemplaza por todas sus filas. La columna Pallet_Mixto es solo informativa' }
         ]), 'Instrucciones');
         XLSX.writeFile(wb, `Plantilla_Ebusus_${this.numRacks}_Racks.xlsx`);
@@ -4083,7 +4439,9 @@ class WarehouseApp {
                         lote: String(row.Lote || row.lote || '').trim().toUpperCase(),
                         presentacion: String(row.Presentacion ?? row['Presentación'] ?? row.presentacion ?? '').trim(),
                         contenido: this.round3(parseFloat(String(row.Contenido_Envase ?? row.contenido ?? '').replace(',', '.')) || 0),
-                        fecha_ingreso: this.excelDate(row.Fecha_Ingreso ?? row.fecha_ingreso)
+                        fecha_ingreso: this.excelDate(row.Fecha_Ingreso ?? row.fecha_ingreso),
+                        fecha_fabricacion: this.excelDate(row.Fecha_Fabricacion ?? row['Fecha_Fabricación'] ?? row.fecha_fabricacion),
+                        fecha_vencimiento: this.excelDate(row.Fecha_Vencimiento ?? row.fecha_vencimiento)
                     });
                 });
             } catch (err) {
@@ -4165,6 +4523,8 @@ class WarehouseApp {
             N_Envases: st.l.contenido > 0 ? this.round3(st.qty / st.l.contenido) : '', Cantidad_Total: this.round3(st.qty), Posiciones: st.pos.size
         }));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(presRows.length ? presRows : [{ SKU: '(sin stock)' }]), 'Resumen_Presentacion');
+        const loteRows = this.summaryExcelRows();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(loteRows.length ? loteRows : [{ SKU: '(sin stock)' }]), 'Resumen_Lotes');
 
         const catStats = new Map();
         [...this.categories.map(c => c.key), 'SIN CATEGORÍA'].forEach(k => catStats.set(k, { pallets: 0, pos: new Set(), qty: {}, skus: new Set() }));
@@ -4392,6 +4752,7 @@ class WarehouseApp {
                 if (Number(oldItem.cantidad || 0) !== Number(currItem.cantidad || 0)) changes.push(`Cant: ${this.fmtQty(oldItem.cantidad)} → ${this.fmtQty(currItem.cantidad)} ${nUM}`);
                 if ((oldItem.lote || '') !== (currItem.lote || '')) changes.push(`Lote: ${oldItem.lote || '—'} → ${currItem.lote || '—'}`);
                 if ((oldItem.fecha_ingreso || '') !== (currItem.fecha_ingreso || '')) changes.push(`Fecha: ${oldItem.fecha_ingreso || '—'} → ${currItem.fecha_ingreso || '—'}`);
+                if ((oldItem.fecha_vencimiento || '') !== (currItem.fecha_vencimiento || '')) changes.push(`Vence: ${this.fmtDate(oldItem.fecha_vencimiento) || '—'} → ${this.fmtDate(currItem.fecha_vencimiento) || '—'}`);
                 if (changes.length) {
                     diffs.push({
                         id_posicion: posId, rack, type: 'modified', typeLabel: 'Modificado', oldData: oldItem, newData: currItem,

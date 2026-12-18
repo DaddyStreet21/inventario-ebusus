@@ -121,6 +121,11 @@ exception when duplicate_object then null; end $$;
 drop index if exists public.stock_linea_uq;
 create unique index if not exists stock_linea_pres_uq on public.stock (id_posicion, sku, lote, presentacion, contenido);
 
+-- FECHAS DEL PRODUCTO: fabricación y vencimiento de cada línea (normalmente vienen con el lote).
+alter table public.stock add column if not exists fecha_fabricacion date;
+alter table public.stock add column if not exists fecha_vencimiento date;
+create index if not exists stock_venc_idx on public.stock (fecha_vencimiento);
+
 create table if not exists public.movimientos (
     id          bigint generated always as identity primary key,
     fecha       timestamptz not null default now(),
@@ -612,9 +617,19 @@ drop function if exists public.fn_liberar(text);
 -- Ingreso de un producto en una posición (operador / admin).
 -- Si la posición está libre, la ocupa. Si ya tiene otros productos, se agrega como una línea más (pallet mixto).
 -- Si ya existe el mismo SKU, lote y presentación en esa posición, se suma a esa línea.
+create or replace function public._check_fechas(p_fab date, p_venc date)
+returns void language plpgsql immutable as $$
+begin
+    if p_fab is not null and p_venc is not null and p_venc < p_fab then
+        raise exception 'La fecha de vencimiento (%) no puede ser anterior a la de fabricación (%).', to_char(p_venc, 'DD/MM/YYYY'), to_char(p_fab, 'DD/MM/YYYY');
+    end if;
+end $$;
+
 drop function if exists public.fn_ingreso(text, text, numeric, text, date, text);
+drop function if exists public.fn_ingreso(text, text, numeric, text, date, text, text, numeric);
 create or replace function public.fn_ingreso(p_pos text, p_sku text, p_cant numeric, p_lote text default '', p_fecha date default null, p_obs text default '',
-                                             p_presentacion text default '', p_contenido numeric default 0)
+                                             p_presentacion text default '', p_contenido numeric default 0,
+                                             p_fabricacion date default null, p_vencimiento date default null)
 returns void language plpgsql security definer set search_path = public as $$
 declare p perfiles; a articulos; k record; s stock; v_q numeric; v_lote text; v_n int; v_obs text; v_pres text; v_cont numeric;
 begin
@@ -628,11 +643,15 @@ begin
     v_pres := left(regexp_replace(coalesce(trim(p_presentacion), ''), '\s+', ' ', 'g'), 40);
     v_cont := round(coalesce(p_contenido, 0), 3);
     if v_cont < 0 then raise exception 'El contenido por envase no puede ser negativo.'; end if;
+    perform _check_fechas(p_fabricacion, p_vencimiento);
     perform pg_advisory_xact_lock(hashtext('ebusus-pos-' || p_pos));   -- un ingreso a la vez por posición
     select * into s from stock where id_posicion = p_pos and sku = a.sku and lote = v_lote
                                  and presentacion = v_pres and contenido = v_cont for update;
     if s.id is not null then
-        update stock set cantidad = s.cantidad + v_q, actualizado = now(), actualizado_por = p.usuario where id = s.id;
+        update stock set cantidad = s.cantidad + v_q, actualizado = now(), actualizado_por = p.usuario,
+                         fecha_fabricacion = coalesce(p_fabricacion, fecha_fabricacion),
+                         fecha_vencimiento = coalesce(p_vencimiento, fecha_vencimiento)
+         where id = s.id;
         perform _log(p, 'AGREGAR', p_pos, a.sku, a.descripcion, a.categoria, v_q, a.unidad, s.cantidad + v_q, v_lote,
                      concat_ws(' · ', nullif(_envase_txt(v_q, v_pres, v_cont, a.unidad), ''), 'Mismo SKU, lote y presentación: se sumó a su línea', nullif(trim(coalesce(p_obs, '')), '')));
         perform _log_envase(v_pres, v_cont);
@@ -640,8 +659,10 @@ begin
     end if;
     select count(*) into v_n from stock where id_posicion = p_pos;
     if v_n >= 20 then raise exception 'La posición % ya tiene % productos distintos (máximo 20).', p_pos, v_n; end if;
-    insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, unidad, cantidad, lote, fecha_ingreso, actualizado_por, presentacion, contenido)
-    values (p_pos, k.r, k.m, k.n, k.q, a.sku, a.descripcion, a.categoria, a.unidad, v_q, v_lote, coalesce(p_fecha, current_date), p.usuario, v_pres, v_cont);
+    insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, unidad, cantidad, lote, fecha_ingreso, actualizado_por, presentacion, contenido,
+                       fecha_fabricacion, fecha_vencimiento)
+    values (p_pos, k.r, k.m, k.n, k.q, a.sku, a.descripcion, a.categoria, a.unidad, v_q, v_lote, coalesce(p_fecha, current_date), p.usuario, v_pres, v_cont,
+            p_fabricacion, p_vencimiento);
     v_obs := concat_ws(' · ', nullif(_envase_txt(v_q, v_pres, v_cont, a.unidad), ''), nullif(trim(coalesce(p_obs, '')), ''));
     if v_n > 0 then v_obs := concat_ws(' · ', format('Pallet mixto: %s productos en la posición', v_n + 1), nullif(v_obs, '')); end if;
     perform _log(p, 'INGRESO', p_pos, a.sku, a.descripcion, a.categoria, v_q, a.unidad, v_q, v_lote, coalesce(v_obs, ''));
@@ -705,8 +726,10 @@ end $$;
 
 -- Ajuste directo (solo admin). Con p_linea corrige ese producto; sin p_linea agrega o reemplaza la línea del mismo SKU, lote y presentación.
 drop function if exists public.fn_ajuste(text, text, numeric, text, date, bigint);
+drop function if exists public.fn_ajuste(text, text, numeric, text, date, bigint, text, numeric);
 create or replace function public.fn_ajuste(p_pos text, p_sku text, p_cant numeric, p_lote text default '', p_fecha date default null, p_linea bigint default null,
-                                            p_presentacion text default '', p_contenido numeric default 0)
+                                            p_presentacion text default '', p_contenido numeric default 0,
+                                            p_fabricacion date default null, p_vencimiento date default null)
 returns void language plpgsql security definer set search_path = public as $$
 declare p perfiles; a articulos; k record; s stock; v_antes text; v_lote text; v_pres text; v_cont numeric;
 begin
@@ -719,6 +742,7 @@ begin
     v_pres := left(regexp_replace(coalesce(trim(p_presentacion), ''), '\s+', ' ', 'g'), 40);
     v_cont := round(coalesce(p_contenido, 0), 3);
     if v_cont < 0 then raise exception 'El contenido por envase no puede ser negativo.'; end if;
+    perform _check_fechas(p_fabricacion, p_vencimiento);
     perform pg_advisory_xact_lock(hashtext('ebusus-pos-' || p_pos));
     if p_linea is not null then
         s := _linea(p_pos, p_linea);
@@ -729,6 +753,7 @@ begin
         v_antes := concat_ws(' ', format('%s %s %s L:%s', s.sku, s.cantidad, s.unidad, s.lote), nullif(_envase_txt(s.cantidad, s.presentacion, s.contenido, s.unidad), ''));
         update stock set sku = a.sku, cantidad = round(p_cant, 3), lote = v_lote, fecha_ingreso = p_fecha,
                          presentacion = v_pres, contenido = v_cont,
+                         fecha_fabricacion = p_fabricacion, fecha_vencimiento = p_vencimiento,
                          actualizado = now(), actualizado_por = p.usuario
          where id = s.id;
     else
@@ -737,10 +762,13 @@ begin
         v_antes := case when s.id is not null then format('%s %s %s L:%s', s.sku, s.cantidad, s.unidad, s.lote)
                         when exists (select 1 from stock where id_posicion = p_pos) then 'producto nuevo en la posición'
                         else 'libre' end;
-        insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, unidad, cantidad, lote, fecha_ingreso, actualizado_por, presentacion, contenido)
-        values (p_pos, k.r, k.m, k.n, k.q, a.sku, a.descripcion, a.categoria, a.unidad, round(p_cant, 3), v_lote, p_fecha, p.usuario, v_pres, v_cont)
+        insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, unidad, cantidad, lote, fecha_ingreso, actualizado_por, presentacion, contenido,
+                           fecha_fabricacion, fecha_vencimiento)
+        values (p_pos, k.r, k.m, k.n, k.q, a.sku, a.descripcion, a.categoria, a.unidad, round(p_cant, 3), v_lote, p_fecha, p.usuario, v_pres, v_cont,
+                p_fabricacion, p_vencimiento)
         on conflict (id_posicion, sku, lote, presentacion, contenido) do update set
             cantidad = excluded.cantidad, fecha_ingreso = excluded.fecha_ingreso,
+            fecha_fabricacion = excluded.fecha_fabricacion, fecha_vencimiento = excluded.fecha_vencimiento,
             actualizado = now(), actualizado_por = excluded.actualizado_por;
     end if;
     perform _log(p, 'AJUSTE (ADMIN)', p_pos, a.sku, a.descripcion, a.categoria, round(p_cant, 3), a.unidad, round(p_cant, 3), v_lote,
@@ -914,11 +942,13 @@ begin
             returning * into a;
             v_nuevos := v_nuevos + 1;
         end if;
-        insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, unidad, cantidad, lote, fecha_ingreso, actualizado_por, presentacion, contenido)
+        insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, unidad, cantidad, lote, fecha_ingreso, actualizado_por, presentacion, contenido,
+                           fecha_fabricacion, fecha_vencimiento)
         values (v_pos, k.r, k.m, k.n, k.q, a.sku, a.descripcion, a.categoria, a.unidad, round((f ->> 'cantidad')::numeric, 3),
                 upper(trim(coalesce(f ->> 'lote', ''))), nullif(f ->> 'fecha_ingreso', '')::date, p.usuario,
                 left(regexp_replace(trim(coalesce(f ->> 'presentacion', '')), '\s+', ' ', 'g'), 40),
-                greatest(0, round(coalesce(nullif(f ->> 'contenido', '')::numeric, 0), 3)))
+                greatest(0, round(coalesce(nullif(f ->> 'contenido', '')::numeric, 0), 3)),
+                nullif(f ->> 'fecha_fabricacion', '')::date, nullif(f ->> 'fecha_vencimiento', '')::date)
         on conflict (id_posicion, sku, lote, presentacion, contenido) do update set
             cantidad = stock.cantidad + excluded.cantidad,   -- filas repetidas (misma posición, SKU y lote) se suman
             actualizado = now(), actualizado_por = excluded.actualizado_por;
@@ -961,10 +991,11 @@ begin
       from jsonb_populate_recordset(null::stock, v.inventario) x
      where not exists (select 1 from articulos a where a.sku = x.sku);
     -- Columnas explícitas: así se restauran también las versiones guardadas antes de los pallets mixtos
-    insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, subcategoria, unidad, cantidad, lote, fecha_ingreso, actualizado, actualizado_por, presentacion, contenido)
+    insert into stock (id_posicion, rack, modulo, nivel, posicion, sku, descripcion, categoria, subcategoria, unidad, cantidad, lote, fecha_ingreso, actualizado, actualizado_por, presentacion, contenido,
+                       fecha_fabricacion, fecha_vencimiento)
     select x.id_posicion, x.rack, x.modulo, x.nivel, x.posicion, x.sku, coalesce(x.descripcion, ''), coalesce(x.categoria, ''), coalesce(x.subcategoria, ''),
            coalesce(x.unidad, 'UNI'), x.cantidad, coalesce(x.lote, ''), x.fecha_ingreso, coalesce(x.actualizado, now()), x.actualizado_por,
-           coalesce(x.presentacion, ''), coalesce(x.contenido, 0)
+           coalesce(x.presentacion, ''), coalesce(x.contenido, 0), x.fecha_fabricacion, x.fecha_vencimiento
       from jsonb_populate_recordset(null::stock, v.inventario) x
     on conflict (id_posicion, sku, lote, presentacion, contenido) do update set cantidad = stock.cantidad + excluded.cantidad;
     perform _log(p, 'RESTAURACIÓN', null, null, null, null, null, null, null, null,
@@ -1062,8 +1093,8 @@ do $$
 declare f text;
 begin
     foreach f in array array[
-        'fn_ingreso(text,text,numeric,text,date,text,text,numeric)', 'fn_movimiento(text,text,numeric,text,bigint)',
-        'fn_ajuste(text,text,numeric,text,date,bigint,text,numeric)', 'fn_liberar(text,bigint)', 'fn_vaciar(int)',
+        'fn_ingreso(text,text,numeric,text,date,text,text,numeric,date,date)', 'fn_movimiento(text,text,numeric,text,bigint)',
+        'fn_ajuste(text,text,numeric,text,date,bigint,text,numeric,date,date)', 'fn_liberar(text,bigint)', 'fn_vaciar(int)',
         'fn_config(int,int,int,int)', 'fn_nombre_almacen(text)', 'fn_guardar_version(text)',
         'fn_rack_guardar(int,text,text,int,int,int)', 'fn_rack_eliminar(int)',
         'fn_importar(jsonb,text)', 'fn_restaurar(bigint)', 'fn_borrar_historial()',
