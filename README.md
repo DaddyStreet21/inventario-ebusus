@@ -12,6 +12,8 @@ por usuario.
   y unidad de medida (UNI, Kg, Lt, Gr).
 - Maestro de artículos con SKU único.
 - Registro de ingresos, adiciones y salidas de stock por posición.
+- Resumen por producto y lote con la ubicación de cada lote.
+- Stock disponible: tabla con filtros por columna, como en Excel.
 - Kardex de movimientos (quién, qué, cuándo y dónde).
 - Versiones del inventario: comparar cambios y restaurar.
 - Importación y exportación a Excel.
