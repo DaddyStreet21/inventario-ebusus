@@ -88,6 +88,118 @@
             #legend-3d { bottom: 0.75rem; left: 0.75rem; right: 0.75rem; gap: 0.6rem; font-size: 10px; padding: 0.5rem 0.75rem; }
         }
         details > summary::-webkit-details-marker { display: none; }
+        /* ---------- Resumen y Stock disponible ---------- */
+        @media (min-width: 640px) {
+            .sm-compact-inp,
+            .st-compact-inp {
+                width: auto;
+            }
+        }
+        .st-acc { box-shadow: inset 4px 0 0 rgb(148 163 184 / 0.5); }
+        .st-acc-vencido { box-shadow: inset 4px 0 0 rgb(244 63 94); }
+        .st-acc-por_vencer { box-shadow: inset 4px 0 0 rgb(251 191 36); }
+        .st-acc-vigente { box-shadow: inset 4px 0 0 rgb(16 185 129); }
+        #st-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        #st-table .st-th {
+            padding: 0.45rem 0.5rem;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            border-bottom: 1px solid rgb(203 213 225);
+            border-right: 1px solid rgb(226 232 240);
+        }
+        .dark #st-table .st-th {
+            border-bottom-color: rgb(51 65 85);
+            border-right-color: rgb(51 65 85 / 0.6);
+        }
+        #st-table .st-th:last-child {
+            border-right: none;
+        }
+        #st-table td {
+            padding: 0.42rem 0.5rem;
+            border-bottom: 1px solid rgb(226 232 240 / 0.85);
+            border-right: 1px solid rgb(241 245 249);
+            vertical-align: middle;
+        }
+        .dark #st-table td {
+            border-bottom-color: rgb(30 41 59);
+            border-right-color: rgb(30 41 59 / 0.6);
+        }
+        #st-table td:last-child {
+            border-right: none;
+        }
+        #st-table tbody tr:hover > td:not(.st-estado-cell) {
+            background-color: rgb(241 245 249 / 0.75);
+        }
+        .dark #st-table tbody tr:hover > td:not(.st-estado-cell) {
+            background-color: rgb(30 41 59 / 0.75);
+        }
+        .st-sort-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: inherit;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0.1rem 0;
+        }
+        .st-sort-btn:hover {
+            color: rgb(15 23 42);
+        }
+        .dark .st-sort-btn:hover {
+            color: rgb(248 250 252);
+        }
+        .st-sort-ico {
+            font-size: 11px;
+            opacity: 0.4;
+        }
+        .st-sort-btn.is-sorted .st-sort-ico {
+            opacity: 1;
+            color: rgb(37 99 235);
+        }
+        .dark .st-sort-btn.is-sorted .st-sort-ico {
+            color: rgb(96 165 250);
+        }
+        .st-funnel-btn {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+            font-size: 11px;
+            color: rgb(100 116 139);
+            background: transparent;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .st-funnel-btn:hover {
+            background: rgb(226 232 240);
+            color: rgb(15 23 42);
+        }
+        .dark .st-funnel-btn {
+            color: rgb(148 163 184);
+        }
+        .dark .st-funnel-btn:hover {
+            background: rgb(51 65 85);
+            color: rgb(248 250 252);
+        }
+        .st-funnel-btn.is-active {
+            background: rgb(37 99 235);
+            color: #fff;
+        }
+        .dark .st-funnel-btn.is-active {
+            background: rgb(59 130 246);
+            color: #fff;
+        }
     </style>
 </head>
 <body class="h-full bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col overflow-hidden transition-colors duration-200">
@@ -252,6 +364,9 @@
             <button onclick="app.openSummary()" class="desk-only bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 transition" title="Total de cada producto por lote, con fechas de vencimiento">
                 <i class="fa-solid fa-boxes-stacked"></i><span class="hidden sm:inline">Resumen por lotes</span>
                 <span id="hdr-venc-badge" class="hidden ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-[10px] font-extrabold leading-[18px] text-center"></span>
+            </button>
+            <button onclick="app.openStockTable()" class="desk-only bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition" title="Tabla de stock con filtros por columna, como en Excel">
+                <i class="fa-solid fa-table-list text-emerald-500"></i><span class="hidden sm:inline">Stock disponible</span>
             </button>
             <button onclick="app.openHistory()" class="desk-only bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition" title="Movimientos e historial de versiones">
                 <i class="fa-solid fa-clock-rotate-left text-violet-500"></i><span class="hidden sm:inline">Historial</span>
@@ -546,6 +661,9 @@
                     <button onclick="app.openSummary()" class="w-full py-3 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 text-sm font-bold flex items-center justify-center gap-2">
                         <i class="fa-solid fa-boxes-stacked"></i> Resumen por producto y lote
                         <span id="m-venc-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-5 text-center"></span>
+                    </button>
+                    <button onclick="app.openStockTable()" class="w-full py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-table-list text-emerald-500"></i> Stock disponible (tabla con filtros)
                     </button>
                     <div id="m-results" class="space-y-2"></div>
                     <div id="m-recent-wrap">
@@ -886,51 +1004,272 @@
 
 
     <!-- ===================================================================== -->
-    <!-- MODAL: RESUMEN DEL ALMACÉN (por producto y lote, sin racks)           -->
+    <!-- MODAL: RESUMEN DEL ALMACÉN (por producto y lote, con ubicaciones)      -->
     <!-- ===================================================================== -->
     <div id="summary-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center sm:p-4">
-        <div class="bg-white dark:bg-slate-900 sm:rounded-2xl shadow-2xl w-full max-w-6xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col border border-slate-200 dark:border-slate-800">
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start gap-3">
-                <div class="min-w-0">
-                    <h3 class="font-bold text-lg text-slate-900 dark:text-white"><i class="fa-solid fa-boxes-stacked text-emerald-500 mr-2"></i>Resumen del almacén</h3>
-                    <p class="hidden sm:block text-xs text-slate-500 mt-0.5">Cuánto tienes de cada producto y en qué lotes, sumando todas las ubicaciones. Los lotes se ordenan del que vence primero al último.</p>
+        <div class="bg-white dark:bg-slate-900 sm:rounded-2xl shadow-2xl w-full max-w-6xl h-full sm:h-auto sm:max-h-[92vh] flex flex-col border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 sm:gap-3 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight truncate"><i class="fa-solid fa-boxes-stacked text-emerald-500 mr-2"></i>Resumen del almacén</h3>
+                    <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">Stock agrupado por producto y lote con sus ubicaciones. Pulsa una posición para enfocarla en el 3D.</p>
                 </div>
-                <button data-perm="export" onclick="app.exportSummaryExcel()" class="ml-auto shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap"><i class="fa-solid fa-file-excel mr-1"></i><span class="hidden sm:inline">Descargar Excel</span></button>
-                <button onclick="app.closeSummary()" class="shrink-0 text-slate-400 hover:text-rose-500 text-xl px-1"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div class="px-4 sm:px-5 py-3 grid grid-cols-4 gap-2 border-b border-slate-200 dark:border-slate-800">
-                <div class="rounded-xl px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
-                    <div class="text-[10px] sm:text-[11px] text-slate-500">Productos</div><div id="sm-k-prod" class="text-lg sm:text-xl font-extrabold font-mono">0</div>
-                </div>
-                <div class="rounded-xl px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
-                    <div class="text-[10px] sm:text-[11px] text-slate-500">Lotes</div><div id="sm-k-lotes" class="text-lg sm:text-xl font-extrabold font-mono">0</div>
-                </div>
-                <button onclick="app.setSummaryFilter('vencido')" class="text-left rounded-xl px-3 py-2 bg-rose-500/5 border border-rose-500/30 hover:bg-rose-500/10">
-                    <div class="text-[10px] sm:text-[11px] text-rose-500 font-semibold">Vencidos</div><div id="sm-k-venc" class="text-lg sm:text-xl font-extrabold font-mono text-rose-600">0</div>
+                <button type="button" onclick="app.switchSummaryToStock()" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 dark:hover:bg-emerald-500/20 whitespace-nowrap" title="Ver como tabla">
+                    <i class="fa-solid fa-table-list sm:mr-1.5"></i><span class="hidden sm:inline">Ver como tabla</span>
                 </button>
-                <button onclick="app.setSummaryFilter('por_vencer')" class="text-left rounded-xl px-3 py-2 bg-amber-500/5 border border-amber-500/30 hover:bg-amber-500/10">
-                    <div class="text-[10px] sm:text-[11px] text-amber-600 font-semibold">Por vencer<span class="hidden sm:inline"> (90 días)</span></div><div id="sm-k-pv" class="text-lg sm:text-xl font-extrabold font-mono text-amber-600">0</div>
+                <button type="button" data-perm="export" onclick="app.exportSummaryExcel()" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap" aria-label="Descargar Excel" title="Descargar Excel">
+                    <i class="fa-solid fa-file-excel sm:mr-1.5"></i><span class="hidden sm:inline">Descargar Excel</span>
+                </button>
+                <button type="button" onclick="app.closeSummary()" class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-lg" aria-label="Cerrar resumen">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="px-4 sm:px-5 py-3 flex flex-wrap gap-2 items-center border-b border-slate-200 dark:border-slate-800">
-                <div class="relative flex-1 min-w-full sm:min-w-[200px]">
+            <div class="px-4 sm:px-5 py-2.5 grid grid-cols-4 gap-2 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <div class="rounded-xl px-2 sm:px-3 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Productos</div>
+                    <div id="sm-k-prod" class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 dark:text-white leading-tight">0</div>
+                </div>
+                <div class="rounded-xl px-2 sm:px-3 py-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Lotes</div>
+                    <div id="sm-k-lotes" class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 dark:text-white leading-tight">0</div>
+                </div>
+                <button type="button" id="sm-btn-venc" onclick="app.setSummaryFilter('vencido')" aria-pressed="false" class="text-left rounded-xl px-2 sm:px-3 py-2 bg-rose-500/5 border border-rose-500/30 hover:bg-rose-500/10 transition">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">Vencidos</span>
+                        <span id="sm-dot-venc" class="hidden text-[11px] font-bold text-rose-600 dark:text-rose-400"><i class="fa-solid fa-filter"></i></span>
+                    </div>
+                    <div id="sm-k-venc" class="text-lg sm:text-xl font-extrabold font-mono text-rose-600 dark:text-rose-400 leading-tight">0</div>
+                </button>
+                <button type="button" id="sm-btn-pv" onclick="app.setSummaryFilter('por_vencer')" aria-pressed="false" class="text-left rounded-xl px-2 sm:px-3 py-2 bg-amber-500/5 border border-amber-500/30 hover:bg-amber-500/10 transition">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] text-amber-700 dark:text-amber-400 font-semibold">Por vencer<span class="hidden md:inline"> (90 días)</span></span>
+                        <span id="sm-dot-pv" class="hidden text-[11px] font-bold text-amber-700 dark:text-amber-400"><i class="fa-solid fa-filter"></i></span>
+                    </div>
+                    <div id="sm-k-pv" class="text-lg sm:text-xl font-extrabold font-mono text-amber-600 dark:text-amber-400 leading-tight">0</div>
+                </button>
+            </div>
+
+            <div class="px-4 sm:px-5 py-2.5 flex flex-wrap gap-2 items-center border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+                <div class="relative flex-1 min-w-full sm:min-w-[220px]">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input id="sm-search" type="search" oninput="app.renderSummary()" placeholder="Buscar producto, SKU o lote" class="inp pl-8">
+                    <input id="sm-search" type="search" oninput="app.renderSummary()" placeholder="Buscar producto, SKU, lote o posición (ej. R1M2)" class="inp pl-8">
                 </div>
-                <select id="sm-cat" onchange="app.renderSummary()" class="inp w-auto flex-1 sm:flex-none"></select>
-                <select id="sm-estado" onchange="app.renderSummary()" class="inp w-auto flex-1 sm:flex-none">
+                <select id="sm-rack" onchange="app.renderSummary()" aria-label="Filtrar por rack" class="inp sm-compact-inp flex-1 min-w-[45%] sm:flex-none sm:min-w-[135px]">
+                    <option value="all">Todos los racks</option>
+                </select>
+                <select id="sm-cat" onchange="app.renderSummary()" aria-label="Filtrar por categoría" class="inp sm-compact-inp flex-1 min-w-[45%] sm:flex-none sm:min-w-[155px]">
+                    <option value="all">Todas las categorías</option>
+                </select>
+                <select id="sm-estado" onchange="app.renderSummary()" aria-label="Filtrar por estado" class="inp sm-compact-inp flex-1 min-w-[45%] sm:flex-none sm:min-w-[155px]">
                     <option value="all">Todos los lotes</option>
                     <option value="vencido">Vencidos</option>
                     <option value="por_vencer">Vencen en 90 días</option>
                     <option value="vigente">Vigentes</option>
                     <option value="sin_fecha">Sin fecha de vencimiento</option>
                 </select>
-                <button onclick="app.toggleSummaryAll()" id="sm-toggle-all" class="hidden sm:block px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap"><i class="fa-solid fa-up-down mr-1"></i>Contraer todo</button>
+                <button type="button" onclick="app.toggleSummaryAll()" id="sm-toggle-all" class="hidden sm:inline-flex items-center px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap">
+                    <i class="fa-solid fa-up-down mr-1.5"></i>Contraer todo
+                </button>
             </div>
 
-            <div id="sm-list" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/60 dark:bg-slate-950/40"></div>
+            <div id="sm-meta" class="hidden px-4 sm:px-5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0"></div>
+
+            <div id="sm-list" class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-4 space-y-2.5 bg-slate-50/70 dark:bg-slate-950/50"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: STOCK DISPONIBLE (tabla con filtros por columna) -->
+    <div id="stocktable-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center sm:p-3 lg:p-4">
+        <div class="bg-white dark:bg-slate-900 sm:rounded-2xl shadow-2xl w-full max-w-[1440px] h-full sm:h-[94vh] flex flex-col border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 sm:gap-3 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight truncate"><i class="fa-solid fa-table-list text-emerald-500 mr-2"></i>Stock disponible</h3>
+                    <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">Vista tipo hoja de cálculo por producto, lote y presentación. Usa los embudos para filtrar cada columna.</p>
+                </div>
+                <button type="button" onclick="app.stSwitchToSummary()" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700 whitespace-nowrap" title="Ver por lote">
+                    <i class="fa-solid fa-boxes-stacked sm:mr-1.5"></i><span class="hidden sm:inline">Ver por lote</span>
+                </button>
+                <button type="button" data-perm="export" onclick="app.exportStockTable()" class="shrink-0 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap" aria-label="Descargar Excel" title="Descargar Excel">
+                    <i class="fa-solid fa-file-excel sm:mr-1.5"></i><span class="hidden sm:inline">Descargar Excel</span>
+                </button>
+                <button type="button" onclick="app.closeStockTable()" class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-lg" aria-label="Cerrar stock disponible">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="px-3 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 space-y-2 bg-white dark:bg-slate-900 shrink-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input id="st-search" type="search" oninput="app.stOnSearch()" placeholder="Buscar producto, SKU, lote o posición" class="inp pl-8">
+                    </div>
+                    <select id="st-cat" onchange="app.renderStockTable()" aria-label="Filtrar por categoría" class="inp st-compact-inp hidden sm:block sm:min-w-[160px]">
+                        <option value="all">Todas las categorías</option>
+                    </select>
+                    <label class="inline-flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 cursor-pointer select-none shrink-0 text-xs font-medium text-slate-700 dark:text-slate-200">
+                        <input id="st-show-agotados" type="checkbox" onchange="app.renderStockTable()" class="sr-only peer">
+                        <span class="relative w-8 h-[18px] rounded-full bg-slate-300 dark:bg-slate-600 transition peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-3.5 after:h-3.5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-[14px]"></span>
+                        <span class="whitespace-nowrap">Mostrar agotados (<span id="st-agotados-count" class="font-mono">0</span>)</span>
+                    </label>
+                    <button type="button" onclick="app.stToggleMobileFilters()" id="st-mobile-filter-btn" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 min-h-[36px]">
+                        <i class="fa-solid fa-sliders"></i><span>Filtros</span>
+                        <span id="st-mobile-filter-badge" class="hidden px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-mono leading-none">0</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 justify-between">
+                    <div id="st-pills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 max-w-full">
+                        <button type="button" data-st-pill="all" class="st-pill shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap">Todos <span id="st-c-all" class="font-mono ml-0.5">0</span></button>
+                        <button type="button" data-st-pill="vigente" class="st-pill shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap">Vigente <span id="st-c-vigente" class="font-mono ml-0.5">0</span></button>
+                        <button type="button" data-st-pill="por_vencer" class="st-pill shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap">Por vencer <span id="st-c-por_vencer" class="font-mono ml-0.5">0</span></button>
+                        <button type="button" data-st-pill="vencido" class="st-pill shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap">Vencido <span id="st-c-vencido" class="font-mono ml-0.5">0</span></button>
+                        <button type="button" data-st-pill="sin_fecha" class="st-pill shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap">Sin fecha <span id="st-c-sin_fecha" class="font-mono ml-0.5">0</span></button>
+                    </div>
+                    <button type="button" id="st-clear-btn" onclick="app.stClearFilters()" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 whitespace-nowrap">
+                        <i class="fa-solid fa-filter-circle-xmark mr-1"></i>Limpiar filtros
+                    </button>
+                </div>
+
+                <div id="st-chips" class="hidden flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
+            <div id="st-mobile-filters" class="hidden sm:hidden px-3 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/95 space-y-2.5 shrink-0 max-h-[55vh] overflow-y-auto">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Filtros y orden</span>
+                    <button type="button" onclick="app.stToggleMobileFilters(false)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white">Listo</button>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                    <select id="st-m-cat" onchange="app.stOnMobileCat()" aria-label="Categoría" class="inp">
+                        <option value="all">Todas las categorías</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <select id="st-m-sort" onchange="app.stOnMobileSort()" aria-label="Ordenar por" class="inp flex-1">
+                            <option value="">Orden por defecto (vencimiento)</option>
+                            <option value="producto">Producto</option>
+                            <option value="presentacion">Presentación</option>
+                            <option value="lote">Lote</option>
+                            <option value="venc">Vencimiento</option>
+                            <option value="meses">Meses para vencer</option>
+                            <option value="unidades">Unidades (envases)</option>
+                            <option value="estado">Estado</option>
+                            <option value="cantidad">Cantidad</option>
+                            <option value="um">U.M.</option>
+                            <option value="ubicacion">Ubicación</option>
+                        </select>
+                        <button type="button" id="st-m-dir" onclick="app.stToggleMobileSortDir()" aria-label="Cambiar dirección de orden" class="shrink-0 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold min-h-[38px]">
+                            <i class="fa-solid fa-arrow-up-short-wide"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="st-m-col-btns" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <div id="st-scroll" class="flex-1 overflow-y-auto overflow-x-auto bg-slate-50/70 dark:bg-slate-950/50">
+                <table id="st-table" class="hidden sm:table w-full text-xs text-left">
+                    <thead id="st-thead" class="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <tr>
+                            <th class="st-th min-w-[220px]">
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" data-st-sort="producto" class="st-sort-btn flex-1 text-left"><span>Producto</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                                    <button type="button" data-st-filter="producto" class="st-funnel-btn" aria-label="Filtrar Producto" title="Filtrar Producto"><i class="fa-solid fa-filter"></i></button>
+                                </div>
+                            </th>
+                            <th class="st-th min-w-[130px]">
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" data-st-sort="presentacion" class="st-sort-btn flex-1 text-left"><span>Presentación</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                                    <button type="button" data-st-filter="presentacion" class="st-funnel-btn" aria-label="Filtrar Presentación" title="Filtrar Presentación"><i class="fa-solid fa-filter"></i></button>
+                                </div>
+                            </th>
+                            <th class="st-th min-w-[110px]">
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" data-st-sort="lote" class="st-sort-btn flex-1 text-left"><span>Lote</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                                    <button type="button" data-st-filter="lote" class="st-funnel-btn" aria-label="Filtrar Lote" title="Filtrar Lote"><i class="fa-solid fa-filter"></i></button>
+                                </div>
+                            </th>
+                            <th class="st-th whitespace-nowrap">
+                                <button type="button" data-st-sort="venc" class="st-sort-btn w-full text-left"><span>Vencimiento</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                            </th>
+                            <th class="st-th whitespace-nowrap">
+                                <button type="button" data-st-sort="meses" class="st-sort-btn w-full justify-end"><span>Meses p/vencer</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                            </th>
+                            <th class="st-th whitespace-nowrap">
+                                <button type="button" data-st-sort="unidades" class="st-sort-btn w-full justify-end"><span>Unidades</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                            </th>
+                            <th class="st-th min-w-[112px]">
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" data-st-sort="estado" class="st-sort-btn flex-1 text-left"><span>Estado</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                                    <button type="button" data-st-filter="estado" class="st-funnel-btn" aria-label="Filtrar Estado" title="Filtrar Estado"><i class="fa-solid fa-filter"></i></button>
+                                </div>
+                            </th>
+                            <th class="st-th whitespace-nowrap">
+                                <button type="button" data-st-sort="cantidad" class="st-sort-btn w-full justify-end"><span>Cantidad</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                            </th>
+                            <th class="st-th whitespace-nowrap min-w-[76px]">
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" data-st-sort="um" class="st-sort-btn flex-1 text-left"><span>U.M.</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                                    <button type="button" data-st-filter="um" class="st-funnel-btn" aria-label="Filtrar U.M." title="Filtrar U.M."><i class="fa-solid fa-filter"></i></button>
+                                </div>
+                            </th>
+                            <th class="st-th min-w-[190px]">
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" data-st-sort="ubicacion" class="st-sort-btn flex-1 text-left"><span>Ubicación</span><i class="fa-solid fa-sort st-sort-ico"></i></button>
+                                    <button type="button" data-st-filter="rack" class="st-funnel-btn" aria-label="Filtrar Rack" title="Filtrar Rack"><i class="fa-solid fa-filter"></i></button>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="st-tbody" class="bg-white dark:bg-slate-900"></tbody>
+                </table>
+
+                <div id="st-cards" class="sm:hidden p-3 space-y-2.5"></div>
+            </div>
+
+            <div id="st-footer" class="px-4 sm:px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs shrink-0">
+                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <span class="font-mono font-extrabold text-slate-900 dark:text-white" id="st-f-rows">0</span>
+                    <span>filas</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <span class="font-mono font-extrabold text-slate-900 dark:text-white" id="st-f-prods">0</span>
+                    <span>productos</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <span>Unidades:</span>
+                    <span class="font-mono font-extrabold text-blue-600 dark:text-blue-400" id="st-f-envases">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 sm:ml-auto">
+                    <span>Cantidad:</span>
+                    <span class="font-mono font-extrabold text-blue-600 dark:text-blue-400" id="st-f-qty">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="st-popover" class="hidden fixed z-[70] w-72 max-w-[calc(100vw-24px)] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden" role="dialog" aria-label="Filtro de columna">
+        <div class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 shrink-0">
+            <span id="st-pop-title" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Filtrar</span>
+            <button type="button" onclick="app.stClosePopover()" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-slate-200/70 dark:hover:bg-slate-700" aria-label="Cerrar filtro">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+        <div class="p-2 border-b border-slate-200 dark:border-slate-800 space-y-1.5 shrink-0">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                <input id="st-pop-search" type="search" placeholder="Buscar opción..." class="inp pl-7 !py-1.5 !text-xs">
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] px-0.5">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" id="st-pop-all" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline">Seleccionar todo</button>
+                    <button type="button" id="st-pop-none" class="font-semibold text-slate-500 dark:text-slate-400 hover:underline">Ninguno</button>
+                </div>
+                <span id="st-pop-count" class="text-slate-400 font-mono">0</span>
+            </div>
+        </div>
+        <button type="button" id="st-pop-only" class="hidden mx-2 mt-2 px-3 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white shrink-0"></button>
+        <div id="st-pop-list" class="overflow-y-auto p-1.5 space-y-0.5 max-h-[260px] flex-1"></div>
+        <div class="px-3 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2 shrink-0">
+            <button type="button" id="st-pop-clear" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline">Quitar filtro</button>
+            <button type="button" onclick="app.stClosePopover()" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Listo</button>
         </div>
     </div>
 
@@ -2072,6 +2411,8 @@ class WarehouseApp {
         this.updateWarehouseNameUI();
         if (!document.getElementById('catalog-modal').classList.contains('hidden')) { this.fillCatalogCategoryOptions(true); this.renderCatalog(); }
         if (!document.getElementById('categories-modal').classList.contains('hidden')) this.renderCategoriesAdmin();
+        if (!document.getElementById('summary-modal').classList.contains('hidden')) this.renderSummary();
+        if (!document.getElementById('stocktable-modal').classList.contains('hidden')) { this.renderStockTable(); this.stRefreshAgotados(); }
         if (this.isMobile()) this.refreshMobileView(true);
     }
 
@@ -2713,7 +3054,8 @@ class WarehouseApp {
         });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                ['summary-modal', 'stock-modal', 'config-modal', 'catalog-modal', 'categories-modal', 'users-modal', 'perms-modal', 'compare-history-modal', 'history-modal', 'confirm-modal']
+                if (this._stPopoverCol) return this.stClosePopover();
+                ['summary-modal', 'stocktable-modal', 'stock-modal', 'config-modal', 'catalog-modal', 'categories-modal', 'users-modal', 'perms-modal', 'compare-history-modal', 'history-modal', 'confirm-modal']
                     .forEach(id => { const el = document.getElementById(id); if (!el.classList.contains('hidden')) closeModalById(id); });
             }
         });
@@ -4153,29 +4495,148 @@ class WarehouseApp {
     }
 
     // =========================================================================
-    // 9b. RESUMEN DEL ALMACÉN: total por producto y por lote (sin racks)
+    // 9b. RESUMEN DEL ALMACÉN: total por producto y por lote, con sus ubicaciones
     // =========================================================================
+    _smEnsureState() {
+        if (!this.summaryPosOpen) this.summaryPosOpen = new Set();
+        if (!this.summaryProdOpen) this.summaryProdOpen = new Map();
+        if (this.summaryCollapsed === undefined) this.summaryCollapsed = false;
+        this._smLotKeys = this._smLotKeys || [];
+        this._smProdSkus = this._smProdSkus || [];
+        if (!this._smEventsBound) {
+            const list = document.getElementById('sm-list');
+            if (list) {
+                list.addEventListener('click', (e) => {
+                    const expBtn = e.target.closest('[data-sm-exp]');
+                    if (expBtn) {
+                        e.preventDefault();
+                        const idx = parseInt(expBtn.dataset.smExp, 10);
+                        const key = this._smLotKeys[idx];
+                        if (!key) return;
+                        if (this.summaryPosOpen.has(key)) this.summaryPosOpen.delete(key);
+                        else this.summaryPosOpen.add(key);
+                        this.renderSummary();
+                        return;
+                    }
+                    const posBtn = e.target.closest('[data-pos-id]');
+                    if (posBtn) {
+                        e.preventDefault();
+                        this.goToPosition(posBtn.dataset.posId);
+                        return;
+                    }
+                    const sumEl = e.target.closest('summary[data-sm-prod]');
+                    if (sumEl) {
+                        const details = sumEl.parentElement;
+                        const idx = parseInt(sumEl.dataset.smProd, 10);
+                        const sku = this._smProdSkus[idx];
+                        if (details && sku !== undefined) {
+                            this.summaryProdOpen.set(sku, !details.open);
+                        }
+                    }
+                });
+                this._smEventsBound = true;
+            }
+        }
+    }
+
+    _smRackLabel(rack, id) {
+        if (rack !== undefined && rack !== null && String(rack).trim() !== '') {
+            const s = String(rack).trim();
+            return /^\d+$/.test(s) ? `R${s}` : s;
+        }
+        const m = String(id || '').match(/^(R\d+)/i);
+        return m ? m[1].toUpperCase() : '';
+    }
+
+    _smPosNums(id, item) {
+        const s = String(id || '');
+        const m = s.match(/R(\d+)M(\d+)N(\d+)P(\d+)/i);
+        const toNum = (v, fb) => {
+            if (v !== undefined && v !== null && String(v).trim() !== '') {
+                const d = String(v).replace(/\D+/g, '');
+                if (d !== '') return parseInt(d, 10);
+            }
+            return fb !== undefined ? parseInt(fb, 10) : 999999;
+        };
+        return {
+            r: toNum(item?.rack, m?.[1]),
+            m: toNum(item?.espacio, m?.[2]),
+            n: toNum(item?.piso, m?.[3]),
+            p: toNum(item?.posicion, m?.[4]),
+            id: s
+        };
+    }
+
+    _smComparePos(a, b) {
+        if (a.r !== b.r) return a.r - b.r;
+        if (a.m !== b.m) return a.m - b.m;
+        if (a.n !== b.n) return a.n - b.n;
+        if (a.p !== b.p) return a.p - b.p;
+        return a.id.localeCompare(b.id, 'es', { numeric: true });
+    }
+
+    _smPosChipHtml(pos, isMatch, compact = false) {
+        const safeId = esc(pos.id);
+        const isStd = /^R\d+M\d+N\d+P\d+$/i.test(pos.id);
+        const attr = isStd ? `onclick="app.goToPosition('${pos.id}')"` : `data-pos-id="${safeId}"`;
+        const cls = isMatch
+            ? 'bg-amber-100 text-amber-900 border-amber-400 ring-1 ring-amber-400 dark:bg-amber-500/25 dark:text-amber-100 dark:border-amber-400'
+            : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-blue-500/20 dark:hover:border-blue-500/50 dark:hover:text-blue-300';
+        const pad = compact ? 'min-h-[36px] sm:min-h-[26px] px-2 py-1 sm:py-0.5' : 'min-h-[36px] sm:min-h-[26px] px-2 py-1 sm:py-0.5';
+        return `<button type="button" ${attr} class="inline-flex items-center gap-1.5 rounded-lg border text-[11px] font-mono leading-tight transition ${pad} ${cls}" title="Ir a ${safeId}">
+            <span class="font-bold">${safeId}</span>
+            <span class="text-blue-600 dark:text-blue-400 font-semibold">${this.fmtQty(pos.cantidad)}</span>
+        </button>`;
+    }
+
     /** Agrupa todo el stock por SKU y lote. Los lotes van ordenados por vencimiento (el que vence primero arriba) */
     buildLotSummary() {
         const prods = new Map();
+        const posMeta = new Map();
         this.forEachLine((l, item) => {
+            const um = l.unidad || 'UNI';
+            const posId = item.id_posicion;
+            const rackLabel = this._smRackLabel(item.rack, posId);
+            if (!posMeta.has(posId)) posMeta.set(posId, this._smPosNums(posId, item));
+
             let p = prods.get(l.sku);
             if (!p) {
                 const art = this.catalog.get(l.sku);
-                p = { sku: l.sku, descripcion: l.descripcion || art?.descripcion || '', categoria: l.categoria, subcategoria: l.subcategoria,
-                      unidad: l.unidad || 'UNI', total: 0, lotes: new Map(), pallets: new Set() };
+                p = {
+                    sku: l.sku,
+                    descripcion: l.descripcion || art?.descripcion || '',
+                    categoria: l.categoria,
+                    subcategoria: l.subcategoria,
+                    unidad: um,
+                    total: 0,
+                    lotes: new Map(),
+                    pallets: new Set()
+                };
                 prods.set(l.sku, p);
             }
             p.total += l.cantidad;
-            p.pallets.add(item.id_posicion);
+            p.pallets.add(posId);
             const key = l.lote || '';
             let lt = p.lotes.get(key);
             if (!lt) {
-                lt = { lote: key, cantidad: 0, fab: '', venc: '', pres: new Map(), pallets: new Set(), ingreso: '' };
+                lt = {
+                    lote: key,
+                    cantidad: 0,
+                    fab: '',
+                    venc: '',
+                    pres: new Map(),
+                    pallets: new Set(),
+                    ingreso: '',
+                    posMap: new Map()
+                };
                 p.lotes.set(key, lt);
             }
             lt.cantidad += l.cantidad;
-            lt.pallets.add(item.id_posicion);
+            lt.pallets.add(posId);
+            const curPos = lt.posMap.get(posId) || { id: posId, rack: rackLabel, cantidad: 0, unidad: um };
+            curPos.cantidad += l.cantidad;
+            lt.posMap.set(posId, curPos);
+
             if (l.fecha_fabricacion && (!lt.fab || l.fecha_fabricacion < lt.fab)) lt.fab = l.fecha_fabricacion;
             if (l.fecha_vencimiento && (!lt.venc || l.fecha_vencimiento < lt.venc)) lt.venc = l.fecha_vencimiento;
             if (l.fecha_ingreso && (!lt.ingreso || l.fecha_ingreso < lt.ingreso)) lt.ingreso = l.fecha_ingreso;
@@ -4188,12 +4649,22 @@ class WarehouseApp {
         });
         const list = Array.from(prods.values()).map(p => {
             p.total = this.round3(p.total);
-            p.lotes = Array.from(p.lotes.values()).map(lt => ({ ...lt, cantidad: this.round3(lt.cantidad), estado: this.vencInfo(lt.venc) }))
-                .sort((a, b) => (a.venc || '9999') < (b.venc || '9999') ? -1 : (a.venc || '9999') > (b.venc || '9999') ? 1 : a.lote.localeCompare(b.lote));
+            p.lotes = Array.from(p.lotes.values()).map(lt => {
+                const pos = Array.from(lt.posMap.values())
+                    .map(ps => ({ id: ps.id, rack: ps.rack, cantidad: this.round3(ps.cantidad), unidad: ps.unidad }))
+                    .sort((a, b) => this._smComparePos(posMeta.get(a.id), posMeta.get(b.id)));
+                const { posMap, ...rest } = lt;
+                return {
+                    ...rest,
+                    cantidad: this.round3(lt.cantidad),
+                    estado: this.vencInfo(lt.venc),
+                    pos
+                };
+            }).sort((a, b) => (a.venc || '9999') < (b.venc || '9999') ? -1 : (a.venc || '9999') > (b.venc || '9999') ? 1 : a.lote.localeCompare(b.lote, 'es', { numeric: true }));
             p.proxVenc = p.lotes.map(lt => lt.venc).filter(Boolean).sort()[0] || '';
             return p;
         });
-        return list.sort((a, b) => (a.descripcion || a.sku).localeCompare(b.descripcion || b.sku, 'es'));
+        return list.sort((a, b) => (a.descripcion || a.sku).localeCompare(b.descripcion || b.sku, 'es', { numeric: true }));
     }
 
     presText(pr, um) {
@@ -4226,14 +4697,56 @@ class WarehouseApp {
         });
     }
 
+    goToPosition(id) {
+        if (!id) return;
+        if (typeof this.stClosePopover === 'function') this.stClosePopover();
+        closeModalById('summary-modal');
+        closeModalById('stocktable-modal');
+        if (typeof this.focusOnPosition === 'function') this.focusOnPosition(id);
+    }
+
+    switchSummaryToStock() {
+        const est = document.getElementById('sm-estado')?.value || 'all';
+        this.closeSummary();
+        if (typeof this.openStockTable === 'function') this.openStockTable(est);
+    }
+
+    _smSyncSelects(all) {
+        const catSel = document.getElementById('sm-cat');
+        if (catSel) {
+            const curCat = catSel.value || 'all';
+            const cats = [...new Set(all.map(p => p.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+            catSel.innerHTML = '<option value="all">Todas las categorías</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            catSel.value = cats.includes(curCat) ? curCat : 'all';
+        }
+        const rackSel = document.getElementById('sm-rack');
+        if (rackSel) {
+            const curRack = rackSel.value || 'all';
+            const rackSet = new Set();
+            all.forEach(p => p.lotes.forEach(lt => lt.pos.forEach(ps => { if (ps.rack) rackSet.add(ps.rack); })));
+            const racks = Array.from(rackSet).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+            rackSel.innerHTML = '<option value="all">Todos los racks</option>' + racks.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+            rackSel.value = racks.includes(curRack) ? curRack : 'all';
+        }
+    }
+
     openSummary(estado = 'all') {
+        this._smEnsureState();
         this.closeToolsMenu();
-        const sel = document.getElementById('sm-cat');
-        const cats = [...new Set(Array.from(this.inventory.values()).flatMap(i => (i.lineas || []).map(l => l.categoria)).filter(Boolean))].sort();
-        sel.innerHTML = '<option value="all">Todas las categorías</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-        document.getElementById('sm-search').value = '';
-        document.getElementById('sm-estado').value = estado;
+        const all = this.buildLotSummary();
+        this._smSyncSelects(all);
+        const searchEl = document.getElementById('sm-search');
+        if (searchEl) searchEl.value = '';
+        const estEl = document.getElementById('sm-estado');
+        if (estEl) estEl.value = estado;
+        const rackEl = document.getElementById('sm-rack');
+        if (rackEl) rackEl.value = 'all';
+        const catEl = document.getElementById('sm-cat');
+        if (catEl) catEl.value = 'all';
         this.summaryCollapsed = false;
+        this.summaryProdOpen.clear();
+        const tgl = document.getElementById('sm-toggle-all');
+        if (tgl) tgl.innerHTML = '<i class="fa-solid fa-up-down mr-1.5"></i>Contraer todo';
         this.renderSummary();
         openModalById('summary-modal');
     }
@@ -4242,112 +4755,253 @@ class WarehouseApp {
 
     setSummaryFilter(estado) {
         const sel = document.getElementById('sm-estado');
+        if (!sel) return;
         sel.value = sel.value === estado ? 'all' : estado;
         this.renderSummary();
     }
 
     toggleSummaryAll() {
+        this._smEnsureState();
         this.summaryCollapsed = !this.summaryCollapsed;
-        document.querySelectorAll('#sm-list details').forEach(d => d.open = !this.summaryCollapsed);
-        document.getElementById('sm-toggle-all').innerHTML = `<i class="fa-solid fa-up-down mr-1"></i>${this.summaryCollapsed ? 'Expandir todo' : 'Contraer todo'}`;
+        this.summaryProdOpen.clear();
+        document.querySelectorAll('#sm-list details').forEach(d => { d.open = !this.summaryCollapsed; });
+        const tgl = document.getElementById('sm-toggle-all');
+        if (tgl) tgl.innerHTML = `<i class="fa-solid fa-up-down mr-1.5"></i>${this.summaryCollapsed ? 'Expandir todo' : 'Contraer todo'}`;
+    }
+
+    clearSummaryFilters() {
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        set('sm-search', '');
+        set('sm-rack', 'all');
+        set('sm-cat', 'all');
+        set('sm-estado', 'all');
+        this.renderSummary();
+    }
+
+    _smPresByRack(rack) {
+        const map = new Map();
+        if (rack === 'all') return map;
+        this.forEachLine((l, item) => {
+            if (this._smRackLabel(item.rack, item.id_posicion) !== rack) return;
+            const pk = l.contenido > 0 ? `${l.presentacion}|${l.contenido}` : (l.presentacion ? `${l.presentacion}|0` : '');
+            if (!pk) return;
+            const k = `${l.sku}\u0000${l.lote || ''}`;
+            let pm = map.get(k);
+            if (!pm) { pm = new Map(); map.set(k, pm); }
+            const pr = pm.get(pk) || { presentacion: l.presentacion, contenido: l.contenido, cantidad: 0 };
+            pr.cantidad += l.cantidad;
+            pm.set(pk, pr);
+        });
+        return map;
     }
 
     renderSummary() {
+        this._smEnsureState();
         const all = this.buildLotSummary();
-        const q = this.normText(document.getElementById('sm-search').value);
-        const cat = document.getElementById('sm-cat').value;
-        const est = document.getElementById('sm-estado').value;
+        this._smSyncSelects(all);
+
+        const q = this.normText(document.getElementById('sm-search')?.value || '');
+        const rack = document.getElementById('sm-rack')?.value || 'all';
+        const cat = document.getElementById('sm-cat')?.value || 'all';
+        const est = document.getElementById('sm-estado')?.value || 'all';
 
         let nLotes = 0, nVenc = 0, nPv = 0;
-        all.forEach(p => p.lotes.forEach(lt => { nLotes++; if (lt.estado.key === 'vencido') nVenc++; if (lt.estado.key === 'por_vencer') nPv++; }));
-        document.getElementById('sm-k-prod').innerText = all.length;
-        document.getElementById('sm-k-lotes').innerText = nLotes;
-        document.getElementById('sm-k-venc').innerText = nVenc;
-        document.getElementById('sm-k-pv').innerText = nPv;
+        all.forEach(p => p.lotes.forEach(lt => {
+            nLotes++;
+            if (lt.estado.key === 'vencido') nVenc++;
+            if (lt.estado.key === 'por_vencer') nPv++;
+        }));
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setTxt('sm-k-prod', all.length);
+        setTxt('sm-k-lotes', nLotes);
+        setTxt('sm-k-venc', nVenc);
+        setTxt('sm-k-pv', nPv);
 
+        const btnVenc = document.getElementById('sm-btn-venc');
+        const dotVenc = document.getElementById('sm-dot-venc');
+        if (btnVenc) {
+            const active = est === 'vencido';
+            btnVenc.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btnVenc.className = `text-left rounded-xl px-2 sm:px-3 py-2 border transition ${active ? 'bg-rose-500/15 border-rose-500 ring-2 ring-rose-500/40' : 'bg-rose-500/5 border-rose-500/30 hover:bg-rose-500/10'}`;
+            if (dotVenc) dotVenc.classList.toggle('hidden', !active);
+        }
+        const btnPv = document.getElementById('sm-btn-pv');
+        const dotPv = document.getElementById('sm-dot-pv');
+        if (btnPv) {
+            const active = est === 'por_vencer';
+            btnPv.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btnPv.className = `text-left rounded-xl px-2 sm:px-3 py-2 border transition ${active ? 'bg-amber-500/15 border-amber-500 ring-2 ring-amber-500/40' : 'bg-amber-500/5 border-amber-500/30 hover:bg-amber-500/10'}`;
+            if (dotPv) dotPv.classList.toggle('hidden', !active);
+        }
+
+        const presByRack = this._smPresByRack(rack);
         const shown = [];
+        let shownLotsCount = 0;
+
         all.forEach(p => {
             if (cat !== 'all' && p.categoria !== cat) return;
             const prodMatch = !q || this.normText(`${p.sku} ${p.descripcion} ${p.categoria} ${p.subcategoria}`).includes(q);
-            const lotes = p.lotes.filter(lt => (est === 'all' || lt.estado.key === est) && (prodMatch || this.normText(lt.lote).includes(q)));
-            if (lotes.length) shown.push({ ...p, lotesShown: lotes });
+            const lotesShown = [];
+            p.lotes.forEach(lt => {
+                if (est !== 'all' && lt.estado.key !== est) return;
+                const posRack = rack === 'all' ? lt.pos : lt.pos.filter(ps => ps.rack === rack);
+                if (!posRack.length) return;
+                const loteMatch = !!q && this.normText(lt.lote).includes(q);
+                const matchIds = q ? new Set(posRack.filter(ps => this.normText(ps.id).includes(q)).map(ps => ps.id)) : new Set();
+                if (q && !prodMatch && !loteMatch && matchIds.size === 0) return;
+
+                const posOrdered = matchIds.size > 0
+                    ? [...posRack.filter(ps => matchIds.has(ps.id)), ...posRack.filter(ps => !matchIds.has(ps.id))]
+                    : posRack;
+                const qtyShown = rack === 'all' ? lt.cantidad : this.round3(posRack.reduce((a, ps) => a + ps.cantidad, 0));
+                const presMap = rack === 'all' ? lt.pres : (presByRack.get(`${p.sku}\u0000${lt.lote || ''}`) || new Map());
+                lotesShown.push({ ...lt, posShown: posOrdered, matchIds, qtyShown, presShown: presMap });
+            });
+            if (lotesShown.length) {
+                shownLotsCount += lotesShown.length;
+                shown.push({ ...p, lotesShown });
+            }
         });
 
+        const isFiltered = !!(q || rack !== 'all' || cat !== 'all' || est !== 'all');
+        const metaEl = document.getElementById('sm-meta');
+        if (metaEl) {
+            if (isFiltered && all.length) {
+                metaEl.classList.remove('hidden');
+                const rackNote = rack !== 'all' ? ` · Solo stock en <b class="font-mono text-slate-700 dark:text-slate-200">${esc(rack)}</b>` : '';
+                metaEl.innerHTML = `<span>Mostrando <b class="font-mono text-slate-700 dark:text-slate-200">${shown.length}</b> productos · <b class="font-mono text-slate-700 dark:text-slate-200">${shownLotsCount}</b> lotes${rackNote}</span><button type="button" onclick="app.clearSummaryFilters()" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap">Limpiar filtros</button>`;
+            } else {
+                metaEl.classList.add('hidden');
+            }
+        }
+
         const list = document.getElementById('sm-list');
+        if (!list) return;
+        const prevScroll = list.scrollTop;
+
+        this._smLotKeys = [];
+        this._smProdSkus = [];
+
         if (!shown.length) {
-            list.innerHTML = `<div class="text-center text-sm text-slate-400 py-16"><i class="fa-solid fa-box-open text-3xl mb-3 block"></i>${all.length ? 'Ningún producto coincide con la búsqueda o el filtro.' : 'El almacén no tiene stock todavía.'}</div>`;
+            list.innerHTML = `<div class="text-center text-sm text-slate-500 dark:text-slate-400 py-14 px-4">
+                <i class="fa-solid fa-box-open text-3xl mb-3 block text-slate-300 dark:text-slate-600"></i>
+                <div>${all.length ? 'Ningún lote coincide con los filtros actuales.' : 'El almacén no tiene stock todavía.'}</div>
+                ${isFiltered ? '<button type="button" onclick="app.clearSummaryFilters()" class="mt-3 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Limpiar filtros</button>' : ''}
+            </div>`;
             return;
         }
-        const filtered = est !== 'all' || q;
+
+        const LIMIT = 6;
+        const borderAccent = (k) => `st-acc st-acc-${k}`;
+
+        const renderPosList = (lt, sku, compact) => {
+            const key = `${sku}\u0000${lt.lote || ''}`;
+            const isOpen = this.summaryPosOpen.has(key);
+            const totalPos = lt.posShown.length;
+            const visible = isOpen ? lt.posShown : lt.posShown.slice(0, LIMIT);
+            const hiddenCount = totalPos - visible.length;
+            let toggleHtml = '';
+            if (totalPos > LIMIT) {
+                const idx = this._smLotKeys.push(key) - 1;
+                toggleHtml = `<button type="button" data-sm-exp="${idx}" class="inline-flex items-center min-h-[36px] sm:min-h-[26px] px-2.5 py-1 sm:py-0.5 rounded-lg border border-blue-200 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-[11px] font-semibold whitespace-nowrap">${isOpen ? 'Ver menos' : `+${hiddenCount} más`}</button>`;
+            }
+            return `<div class="flex flex-wrap items-center gap-1.5">${visible.map(ps => this._smPosChipHtml(ps, lt.matchIds.has(ps.id), compact)).join('')}${toggleHtml}</div>`;
+        };
+
         list.innerHTML = shown.map(p => {
             const um = p.unidad || 'UNI';
-            const sumShown = this.round3(p.lotesShown.reduce((a, lt) => a + lt.cantidad, 0));
-            const prox = p.proxVenc ? this.vencInfo(p.proxVenc) : null;
-            const rows = p.lotesShown.map(lt => {
-                const pres = Array.from(lt.pres.values());
-                return `<tr class="border-t border-slate-100 dark:border-slate-800">
-                    <td class="py-2 pr-3 font-mono font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">${esc(lt.lote) || '<span class="text-slate-400 font-normal italic">Sin lote</span>'}</td>
-                    <td class="py-2 pr-3 font-mono font-extrabold text-right whitespace-nowrap">${this.fmtQty(lt.cantidad)} <span class="text-[10px] text-slate-400">${esc(um)}</span></td>
-                    <td class="py-2 pr-3 text-slate-600 dark:text-slate-300">${pres.length ? pres.map(pr => `<div class="whitespace-nowrap">${this.presText(pr, um)}</div>`).join('') : '<span class="text-slate-400">Granel</span>'}</td>
-                    <td class="py-2 pr-3 font-mono whitespace-nowrap">${this.fmtDate(lt.fab) || '<span class="text-slate-400">—</span>'}</td>
-                    <td class="py-2 pr-3 font-mono whitespace-nowrap">${this.fmtDate(lt.venc) || '<span class="text-slate-400">—</span>'}</td>
-                    <td class="py-2 pr-3">${this.vencBadge(lt.venc, false) || '<span class="text-[10px] text-slate-400">Sin fecha</span>'}</td>
-                    <td class="py-2 text-right text-slate-500 whitespace-nowrap">${lt.pallets.size}</td>
-                </tr>`;
-            }).join('');
-            const cards = p.lotesShown.map(lt => {
-                const pres = Array.from(lt.pres.values());
-                return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-2.5 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold">${esc(lt.lote) || '<span class="text-slate-400 font-normal italic">Sin lote</span>'}</span>
-                        <span class="font-mono font-extrabold">${this.fmtQty(lt.cantidad)} <span class="text-[10px] text-slate-400">${esc(um)}</span></span>
+            const sumShown = this.round3(p.lotesShown.reduce((a, lt) => a + lt.qtyShown, 0));
+            const palletsShown = new Set();
+            p.lotesShown.forEach(lt => lt.posShown.forEach(ps => palletsShown.add(ps.id)));
+            const proxDate = p.lotesShown.map(lt => lt.venc).filter(Boolean).sort()[0] || '';
+            const isOpen = this.summaryProdOpen.has(p.sku) ? this.summaryProdOpen.get(p.sku) : !this.summaryCollapsed;
+            const skuIdx = this._smProdSkus.push(p.sku) - 1;
+
+            const showGeneral = isFiltered && (sumShown !== p.total || palletsShown.size !== p.pallets.size);
+
+            const lotRows = p.lotesShown.map(lt => {
+                const pres = Array.from(lt.presShown.values());
+                const presHtml = pres.length
+                    ? pres.map(pr => `<div class="whitespace-nowrap">${this.presText(pr, um)}</div>`).join('')
+                    : '<span class="text-slate-400">Granel</span>';
+                const qtyGeneralNote = (rack !== 'all' && lt.qtyShown !== lt.cantidad)
+                    ? `<div class="text-[11px] text-slate-400 font-normal whitespace-nowrap">Total lote: ${this.fmtQty(lt.cantidad)}</div>`
+                    : '';
+                const vencBadge = this.vencBadge(lt.venc, false) || '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Sin fecha</span>';
+                return `<div class="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/80 ${borderAccent(lt.estado.key)} p-2.5 sm:px-3 sm:py-2.5">
+                    <div class="grid grid-cols-1 md:grid-cols-[minmax(130px,1.05fr)_minmax(150px,1fr)_minmax(140px,1fr)_minmax(115px,0.9fr)] gap-x-3 gap-y-2 items-start">
+                        <div class="min-w-0">
+                            <div class="flex items-center justify-between md:justify-start gap-2 flex-wrap">
+                                <span class="font-mono font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 break-all">${esc(lt.lote) || '<span class="text-slate-400 font-normal italic">Sin lote</span>'}</span>
+                                <span class="md:hidden font-mono font-extrabold text-sm text-blue-600 dark:text-blue-400 whitespace-nowrap">${this.fmtQty(lt.qtyShown)} <span class="text-[11px] font-semibold text-slate-500">${esc(um)}</span></span>
+                            </div>
+                            ${rack !== 'all' && lt.qtyShown !== lt.cantidad ? `<div class="md:hidden text-[11px] text-slate-400">Total lote: ${this.fmtQty(lt.cantidad)} ${esc(um)}</div>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                            <span>Vence: <b class="font-mono text-slate-800 dark:text-slate-100">${this.fmtDate(lt.venc) || '—'}</b></span>
+                            ${vencBadge}
+                            ${lt.fab ? `<span class="text-slate-400 w-full">Fab: <span class="font-mono">${this.fmtDate(lt.fab)}</span></span>` : ''}
+                        </div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 min-w-0">
+                            ${presHtml}
+                        </div>
+                        <div class="hidden md:block text-right">
+                            <div class="font-mono font-extrabold text-sm text-blue-600 dark:text-blue-400 whitespace-nowrap">${this.fmtQty(lt.qtyShown)} <span class="text-[11px] font-semibold text-slate-500">${esc(um)}</span></div>
+                            ${qtyGeneralNote}
+                            <div class="text-[11px] text-slate-400 whitespace-nowrap">${lt.posShown.length} ubic.${rack !== 'all' && lt.pos.length !== lt.posShown.length ? ` de ${lt.pos.length}` : ''}</div>
+                        </div>
                     </div>
-                    <div class="text-slate-500 mt-0.5">${pres.length ? pres.map(pr => this.presText(pr, um)).join(' + ') : 'Granel'} · ${lt.pallets.size} pallet${lt.pallets.size === 1 ? '' : 's'}</div>
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-slate-500">
-                        <span>Fab: <b class="font-mono text-slate-700 dark:text-slate-200">${this.fmtDate(lt.fab) || '—'}</b></span>
-                        <span>Vence: <b class="font-mono text-slate-700 dark:text-slate-200">${this.fmtDate(lt.venc) || '—'}</b></span>
-                        ${this.vencBadge(lt.venc)}
+                    <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-2">
+                        <span class="text-[11px] text-slate-400 font-semibold shrink-0 sm:pt-1"><i class="fa-solid fa-location-dot mr-1"></i>Ubicaciones (${lt.posShown.length}):</span>
+                        <div class="min-w-0 flex-1">${renderPosList(lt, p.sku, false)}</div>
                     </div>
                 </div>`;
             }).join('');
-            return `<details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" ${this.summaryCollapsed ? '' : 'open'}>
-                <summary class="cursor-pointer select-none px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 transition group-open:rotate-90"></i>
+
+            return `<details class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" ${isOpen ? 'open' : ''}>
+                <summary data-sm-prod="${skuIdx}" class="cursor-pointer select-none px-3.5 sm:px-4 py-2.5 flex items-center gap-2.5 sm:gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                    <i class="fa-solid fa-chevron-right text-[11px] text-slate-400 transition group-open:rotate-90 shrink-0"></i>
                     <div class="min-w-0 flex-1">
-                        <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${esc(p.descripcion) || esc(p.sku)}</div>
-                        <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-2 mt-0.5"><span class="font-mono font-bold">${esc(p.sku)}</span>${this.categoryBadge(p.categoria, p.subcategoria)}</div>
+                        <div class="font-bold text-sm text-slate-900 dark:text-white leading-snug break-words">${esc(p.descripcion) || esc(p.sku)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+                            <span class="font-mono font-bold text-slate-600 dark:text-slate-300">${esc(p.sku)}</span>
+                            ${this.categoryBadge(p.categoria, p.subcategoria)}
+                            ${proxDate ? `<span class="hidden sm:inline-flex items-center gap-1">${this.vencBadge(proxDate, true)}</span>` : ''}
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <div class="font-mono font-extrabold text-lg text-blue-600 dark:text-blue-400 leading-tight">${this.fmtQty(filtered ? sumShown : p.total)} <span class="text-xs">${esc(um)}</span></div>
-                        <div class="text-[11px] text-slate-500">${p.lotes.length} lote${p.lotes.length === 1 ? '' : 's'} · ${p.pallets.size} pallet${p.pallets.size === 1 ? '' : 's'}${filtered && sumShown !== p.total ? ` · total ${this.fmtQty(p.total)}` : ''}</div>
+                    <div class="text-right shrink-0">
+                        <div class="font-mono font-extrabold text-base sm:text-lg text-blue-600 dark:text-blue-400 leading-tight whitespace-nowrap">${this.fmtQty(sumShown)} <span class="text-[11px] font-semibold">${esc(um)}</span></div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.lotesShown.length} lote${p.lotesShown.length === 1 ? '' : 's'} · ${palletsShown.size} ubic.</div>
+                        ${showGeneral ? `<div class="text-[11px] text-slate-400 whitespace-nowrap">Total gral: <span class="font-mono">${this.fmtQty(p.total)}</span> ${esc(um)}</div>` : ''}
                     </div>
-                    ${prox ? `<div class="w-full sm:w-auto sm:text-right text-[11px]"><div class="text-slate-400">Próximo vencimiento</div>${this.vencBadge(p.proxVenc, true)}</div>` : ''}
                 </summary>
-                <div class="px-4 pb-3 overflow-x-auto">
-                    <div class="sm:hidden space-y-2">${cards}</div>
-                    <table class="hidden sm:table w-full text-xs">
-                        <thead class="text-[10px] uppercase text-slate-400"><tr>
-                            <th class="text-left font-semibold py-1 pr-3">Lote</th><th class="text-right font-semibold py-1 pr-3">Cantidad</th>
-                            <th class="text-left font-semibold py-1 pr-3">Presentación</th><th class="text-left font-semibold py-1 pr-3">Fabricación</th>
-                            <th class="text-left font-semibold py-1 pr-3">Vencimiento</th><th class="text-left font-semibold py-1 pr-3">Estado</th>
-                            <th class="text-right font-semibold py-1">Pallets</th>
-                        </tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
+                <div class="px-3 sm:px-4 pb-3 pt-1.5 space-y-2 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/30">
+                    ${lotRows}
                 </div>
             </details>`;
         }).join('');
+
+        list.scrollTop = prevScroll;
     }
 
     summaryExcelRows() {
         const rows = [];
         this.buildLotSummary().forEach(p => p.lotes.forEach(lt => rows.push({
-            SKU: p.sku, Descripcion: p.descripcion, Categoria: p.categoria || '', Subcategoria: p.subcategoria || '',
-            Lote: lt.lote || '(sin lote)', Cantidad: lt.cantidad, Unidad_Medida: p.unidad,
+            SKU: p.sku,
+            Descripcion: p.descripcion,
+            Categoria: p.categoria || '',
+            Subcategoria: p.subcategoria || '',
+            Lote: lt.lote || '(sin lote)',
+            Cantidad: lt.cantidad,
+            Unidad_Medida: p.unidad,
             Presentacion: Array.from(lt.pres.values()).map(pr => pr.contenido > 0 ? `${this.fmtQty(this.round3(pr.cantidad / pr.contenido))} ${pr.presentacion || 'envase'} x ${this.fmtQty(pr.contenido)} ${p.unidad}` : pr.presentacion).join(' + ') || 'Granel',
-            Fecha_Fabricacion: lt.fab || '', Fecha_Vencimiento: lt.venc || '',
-            Dias_Para_Vencer: lt.estado.days ?? '', Estado: lt.estado.key === 'sin_fecha' ? 'Sin fecha' : lt.estado.label,
-            Pallets: lt.pallets.size, Total_Producto: p.total
+            Fecha_Fabricacion: lt.fab || '',
+            Fecha_Vencimiento: lt.venc || '',
+            Dias_Para_Vencer: lt.estado.days ?? '',
+            Estado: lt.estado.key === 'sin_fecha' ? 'Sin fecha' : lt.estado.label,
+            Pallets: lt.pallets.size,
+            Total_Producto: p.total,
+            Ubicaciones: lt.pos.map(ps => `${ps.id} (${this.fmtQty(ps.cantidad)})`).join(', ')
         })));
         return rows;
     }
@@ -4358,6 +5012,1089 @@ class WarehouseApp {
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ SKU: '(sin stock)' }]), 'Resumen_Lotes');
         XLSX.writeFile(wb, `Resumen_Lotes_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    // =========================================================================
+    // 9c. STOCK DISPONIBLE: tabla con filtros por columna
+    // =========================================================================
+    stEnsureState() {
+        if (!this.stAgotados) this.stAgotados = [];
+        if (!this.stPosOpen) this.stPosOpen = new Set();
+        if (!this.stColFilters) {
+            this.stColFilters = {
+                producto: null,
+                presentacion: null,
+                lote: null,
+                estado: null,
+                um: null,
+                rack: null
+            };
+        }
+        if (this.stEstadoPill === undefined) this.stEstadoPill = 'all';
+        if (!this.stSort) this.stSort = { col: '', dir: '' };
+        this._stRowKeys = this._stRowKeys || [];
+        this._stPopoverOpts = this._stPopoverOpts || [];
+        this._stPopoverCol = this._stPopoverCol || null;
+        this._stPopoverAnchor = this._stPopoverAnchor || null;
+
+        if (!this._stEventsBound) {
+            const modal = document.getElementById('stocktable-modal');
+            const pop = document.getElementById('st-popover');
+            const scrollEl = document.getElementById('st-scroll');
+
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    const pill = e.target.closest('[data-st-pill]');
+                    if (pill) {
+                        const val = pill.dataset.stPill;
+                        this.stEstadoPill = (this.stEstadoPill === val && val !== 'all') ? 'all' : val;
+                        this.renderStockTable();
+                        return;
+                    }
+                    const sortBtn = e.target.closest('[data-st-sort]');
+                    if (sortBtn) {
+                        this.stCycleSort(sortBtn.dataset.stSort);
+                        return;
+                    }
+                    const filterBtn = e.target.closest('[data-st-filter]');
+                    if (filterBtn) {
+                        e.stopPropagation();
+                        this.stOpenPopover(filterBtn.dataset.stFilter, filterBtn);
+                        return;
+                    }
+                    const expBtn = e.target.closest('[data-st-exp]');
+                    if (expBtn) {
+                        e.preventDefault();
+                        const idx = parseInt(expBtn.dataset.stExp, 10);
+                        const key = this._stRowKeys[idx];
+                        if (!key) return;
+                        if (this.stPosOpen.has(key)) this.stPosOpen.delete(key);
+                        else this.stPosOpen.add(key);
+                        this.renderStockTable();
+                        return;
+                    }
+                    const posBtn = e.target.closest('[data-pos-id]');
+                    if (posBtn) {
+                        e.preventDefault();
+                        this.goToPosition(posBtn.dataset.posId);
+                        return;
+                    }
+                    const chipDel = e.target.closest('[data-st-chip-clear]');
+                    if (chipDel) {
+                        this.stClearSingleFilter(chipDel.dataset.stChipClear);
+                        return;
+                    }
+                    const mColBtn = e.target.closest('[data-st-mfilter]');
+                    if (mColBtn) {
+                        e.stopPropagation();
+                        this.stOpenPopover(mColBtn.dataset.stMfilter, mColBtn);
+                        return;
+                    }
+                });
+            }
+
+            if (pop) {
+                pop.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const allBtn = e.target.closest('#st-pop-all');
+                    if (allBtn) { this.stPopoverSelectVisible(true); return; }
+                    const noneBtn = e.target.closest('#st-pop-none');
+                    if (noneBtn) { this.stPopoverSelectVisible(false); return; }
+                    const only = e.target.closest('[data-st-only]');
+                    if (only || e.target.closest('#st-pop-only')) {
+                        e.preventDefault();
+                        const opts = only ? [this._stPopoverOpts[Number(only.dataset.stOnly)]] : this._stPopoverOpts;
+                        if (this._stPopoverCol && opts.length && opts[0]) {
+                            this.stColFilters[this._stPopoverCol] = new Set(opts.map(o => o.value));
+                            this.renderStockTable();
+                        }
+                        return;
+                    }
+                    const clrBtn = e.target.closest('#st-pop-clear');
+                    if (clrBtn) {
+                        if (this._stPopoverCol) {
+                            this.stColFilters[this._stPopoverCol] = null;
+                            this.renderStockTable();
+                        }
+                        return;
+                    }
+                });
+                pop.addEventListener('change', (e) => {
+                    const cb = e.target.closest('[data-st-opt-idx]');
+                    if (!cb || !this._stPopoverCol) return;
+                    const idx = parseInt(cb.dataset.stOptIdx, 10);
+                    const opt = this._stPopoverOpts[idx];
+                    if (!opt) return;
+                    this.stTogglePopoverOption(this._stPopoverCol, opt.value, cb.checked);
+                });
+                const popSearch = document.getElementById('st-pop-search');
+                if (popSearch) {
+                    popSearch.addEventListener('input', () => this.stRenderPopoverList());
+                }
+            }
+
+            if (scrollEl) {
+                scrollEl.addEventListener('scroll', () => {
+                    if (this._stPopoverCol) this.stPositionPopover();
+                }, { passive: true });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!this._stPopoverCol) return;
+                if (e.target.closest('#st-popover') || e.target.closest('[data-st-filter]') || e.target.closest('[data-st-mfilter]')) return;
+                this.stClosePopover();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this._stPopoverCol) {
+                    this.stClosePopover();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (this._stPopoverCol) this.stPositionPopover();
+            });
+
+            this._stEventsBound = true;
+        }
+    }
+
+    async loadAgotados() {
+        this.stEnsureState();
+        if (this._stAgotadosLoading) return this.stAgotados;
+        this._stAgotadosLoading = true;
+        try {
+            const rows = await this.fetchAll(
+                'movimientos',
+                'id,tipo,sku,descripcion,categoria,subcategoria,lote,presentacion,contenido,unidad,cantidad',
+                'id',
+                false
+            );
+            const map = new Map();
+            (rows || []).forEach(r => {
+                if (!r || !r.sku || !this.catalog.has(r.sku)) return;
+                if (r.cantidad === null || r.cantidad === undefined || r.cantidad === '') return;
+                const lote = String(r.lote || '').trim();
+                const pres = String(r.presentacion || '').trim();
+                const cont = Number(r.contenido) || 0;
+                const key = `${r.sku}\u0000${lote}\u0000${pres}\u0000${cont}`;
+                if (map.has(key)) return;
+                const art = this.catalog.get(r.sku);
+                map.set(key, {
+                    sku: r.sku,
+                    descripcion: r.descripcion || art?.descripcion || '',
+                    categoria: r.categoria || art?.categoria || '',
+                    subcategoria: r.subcategoria || art?.subcategoria || '',
+                    lote,
+                    presentacion: pres,
+                    contenido: cont,
+                    unidad: r.unidad || art?.unidad || 'UNI'
+                });
+            });
+            this.stAgotados = Array.from(map.values());
+        } catch (err) {
+            console.warn('No se pudieron cargar lotes agotados:', err);
+        } finally {
+            this._stAgotadosLoading = false;
+        }
+        return this.stAgotados;
+    }
+
+    stPresLabel(pres, cont, um) {
+        if (cont > 0) return `${pres || 'Envase'} × ${this.fmtQty(cont)} ${um}`;
+        if (pres) return pres;
+        return um === 'UNI' ? 'Unidad suelta' : 'Granel';
+    }
+
+    stEstadoMeta(key) {
+        switch (key) {
+            case 'agotado':
+                return { label: 'AGOTADO', rank: 4, cls: 'bg-slate-200 text-slate-700 dark:bg-slate-700/80 dark:text-slate-200' };
+            case 'vencido':
+                return { label: 'VENCIDO', rank: 0, cls: 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200' };
+            case 'por_vencer':
+                return { label: 'POR VENCER', rank: 1, cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200' };
+            case 'vigente':
+                return { label: 'VIGENTE', rank: 2, cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200' };
+            default:
+                return { label: 'SIN FECHA', rank: 3, cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+        }
+    }
+
+    stColTitle(col) {
+        return {
+            producto: 'Producto',
+            presentacion: 'Presentación',
+            lote: 'Lote',
+            estado: 'Estado',
+            um: 'U.M.',
+            rack: 'Rack'
+        }[col] || col;
+    }
+
+    stBuildBaseData() {
+        const rowMap = new Map();
+        const stockSkuLote = new Set();
+        const posMeta = new Map();
+
+        this.forEachLine((l, item) => {
+            const sku = l.sku;
+            const lote = String(l.lote || '').trim();
+            const pres = String(l.presentacion || '').trim();
+            const cont = Number(l.contenido) || 0;
+            const um = l.unidad || this.catalog.get(sku)?.unidad || 'UNI';
+            const posId = item.id_posicion;
+            const rack = this._smRackLabel(item.rack, posId);
+
+            if (!posMeta.has(posId)) posMeta.set(posId, this._smPosNums(posId, item));
+            stockSkuLote.add(`${sku}\u0000${lote}`);
+
+            const key = `${sku}\u0000${lote}\u0000${pres}\u0000${cont}`;
+            let r = rowMap.get(key);
+            if (!r) {
+                const art = this.catalog.get(sku);
+                r = {
+                    key,
+                    sku,
+                    descripcion: l.descripcion || art?.descripcion || '',
+                    categoria: l.categoria || art?.categoria || '',
+                    subcategoria: l.subcategoria || art?.subcategoria || '',
+                    presentacion: pres,
+                    contenido: cont,
+                    lote,
+                    unidad: um,
+                    cantidad: 0,
+                    venc: '',
+                    posMap: new Map(),
+                    rackSet: new Set(),
+                    isAgotado: false
+                };
+                rowMap.set(key, r);
+            }
+            r.cantidad += l.cantidad;
+            if (l.fecha_vencimiento && (!r.venc || l.fecha_vencimiento < r.venc)) r.venc = l.fecha_vencimiento;
+
+            const curPos = r.posMap.get(posId) || { id: posId, rack, cantidad: 0, unidad: um };
+            curPos.cantidad += l.cantidad;
+            r.posMap.set(posId, curPos);
+            if (rack) r.rackSet.add(rack);
+        });
+
+        const finalize = (raw) => {
+            const umUpper = String(raw.unidad || '').trim().toUpperCase();
+            const qty = this.round3(raw.cantidad);
+            let unidades = null;
+            if (raw.contenido > 0) unidades = this.round3(qty / raw.contenido);
+            else if (umUpper === 'UNI') unidades = qty;
+
+            let estadoKey = 'sin_fecha';
+            let meses = null;
+            let mesesText = '—';
+            if (raw.isAgotado) {
+                estadoKey = 'agotado';
+            } else if (raw.venc) {
+                const vi = this.vencInfo(raw.venc);
+                estadoKey = vi.key;
+                const d = this.daysUntil(raw.venc);
+                if (d !== null && d !== undefined && !isNaN(d)) {
+                    let m = Math.round((d / 30) * 10) / 10;
+                    if (Math.abs(m) < 0.05) m = 0;
+                    meses = m;
+                    mesesText = m.toFixed(1);
+                }
+            }
+            const estMeta = this.stEstadoMeta(estadoKey);
+            const presLabel = this.stPresLabel(raw.presentacion, raw.contenido, raw.unidad);
+            const prodLabel = raw.descripcion || raw.sku;
+            const loteLabel = raw.lote || 'Sin lote';
+
+            const pos = raw.posMap
+                ? Array.from(raw.posMap.values())
+                    .map(ps => ({ id: ps.id, rack: ps.rack, cantidad: this.round3(ps.cantidad), unidad: ps.unidad }))
+                    .sort((a, b) => this._smComparePos(posMeta.get(a.id), posMeta.get(b.id)))
+                : [];
+            const racks = raw.rackSet
+                ? Array.from(raw.rackSet).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+                : [];
+
+            return {
+                key: raw.key,
+                sku: raw.sku,
+                descripcion: raw.descripcion,
+                productoLabel: prodLabel,
+                categoria: raw.categoria,
+                subcategoria: raw.subcategoria,
+                presentacion: raw.presentacion,
+                contenido: raw.contenido,
+                presLabel,
+                lote: raw.lote,
+                loteLabel,
+                venc: raw.venc || '',
+                vencText: raw.venc ? this.fmtDate(raw.venc) : '—',
+                meses,
+                mesesText,
+                unidades,
+                estadoKey,
+                estadoLabel: estMeta.label,
+                estadoRank: estMeta.rank,
+                estadoCls: estMeta.cls,
+                cantidad: qty,
+                unidad: raw.unidad || 'UNI',
+                pos,
+                racks,
+                isAgotado: !!raw.isAgotado,
+                firstPosNums: pos.length ? posMeta.get(pos[0].id) : null,
+                searchBlob: this.normText(`${raw.sku} ${raw.descripcion} ${raw.lote} ${raw.categoria} ${raw.subcategoria} ${presLabel}`)
+            };
+        };
+
+        const activeRows = Array.from(rowMap.values()).map(finalize);
+
+        const agotadoRows = [];
+        (this.stAgotados || []).forEach(ag => {
+            const lote = String(ag.lote || '').trim();
+            if (stockSkuLote.has(`${ag.sku}\u0000${lote}`)) return;
+            const pres = String(ag.presentacion || '').trim();
+            const cont = Number(ag.contenido) || 0;
+            const key = `${ag.sku}\u0000${lote}\u0000${pres}\u0000${cont}\u0000AG`;
+            const art = this.catalog.get(ag.sku);
+            agotadoRows.push(finalize({
+                key,
+                sku: ag.sku,
+                descripcion: ag.descripcion || art?.descripcion || '',
+                categoria: ag.categoria || art?.categoria || '',
+                subcategoria: ag.subcategoria || art?.subcategoria || '',
+                presentacion: pres,
+                contenido: cont,
+                lote,
+                unidad: ag.unidad || art?.unidad || 'UNI',
+                cantidad: 0,
+                venc: '',
+                posMap: null,
+                rackSet: null,
+                isAgotado: true
+            }));
+        });
+
+        return { activeRows, agotadoRows };
+    }
+
+    stRowMatchesCol(row, col, selectedSet) {
+        if (!selectedSet) return true;
+        if (col === 'rack') {
+            if (!row.racks.length) return selectedSet.has('(Sin ubicación)');
+            return row.racks.some(rk => selectedSet.has(rk));
+        }
+        if (col === 'producto') return selectedSet.has(row.productoLabel);
+        if (col === 'presentacion') return selectedSet.has(row.presLabel);
+        if (col === 'lote') return selectedSet.has(row.loteLabel);
+        if (col === 'estado') return selectedSet.has(row.estadoLabel);
+        if (col === 'um') return selectedSet.has(row.unidad);
+        return true;
+    }
+
+    stRowColValues(row, col) {
+        if (col === 'rack') return row.racks.length ? row.racks : ['(Sin ubicación)'];
+        if (col === 'producto') return [row.productoLabel];
+        if (col === 'presentacion') return [row.presLabel];
+        if (col === 'lote') return [row.loteLabel];
+        if (col === 'estado') return [row.estadoLabel];
+        if (col === 'um') return [row.unidad];
+        return [];
+    }
+
+    stFilterPool(pool, opts = {}) {
+        const q = opts.q !== undefined ? opts.q : this.normText(document.getElementById('st-search')?.value || '');
+        const cat = opts.cat !== undefined ? opts.cat : (document.getElementById('st-cat')?.value || 'all');
+        const ignoreCol = opts.ignoreCol || null;
+        const ignorePill = !!opts.ignorePill;
+        const pill = this.stEstadoPill || 'all';
+        const cf = this.stColFilters || {};
+
+        return pool.filter(row => {
+            if (cat !== 'all' && row.categoria !== cat) return false;
+            if (!ignorePill && pill !== 'all' && row.estadoKey !== pill) return false;
+            if (q) {
+                const textMatch = row.searchBlob.includes(q);
+                const posMatch = row.pos.some(ps => this.normText(ps.id).includes(q));
+                if (!textMatch && !posMatch) return false;
+            }
+            for (const col of ['producto', 'presentacion', 'lote', 'estado', 'um', 'rack']) {
+                if (col === ignoreCol) continue;
+                if (!this.stRowMatchesCol(row, col, cf[col])) return false;
+            }
+            return true;
+        });
+    }
+
+    /** Con filtro por rack, cada fila muestra solo lo que hay en los racks elegidos */
+    stNarrowRacks(rows) {
+        const sel = this.stColFilters.rack;
+        if (!sel) return rows;
+        return rows.map(r => {
+            const pos = r.pos.filter(ps => sel.has(ps.rack));
+            if (!pos.length || pos.length === r.pos.length) return r;
+            const cantidad = this.round3(pos.reduce((a, ps) => a + ps.cantidad, 0));
+            const unidades = r.contenido > 0 ? this.round3(cantidad / r.contenido) : (r.unidades === null ? null : cantidad);
+            return { ...r, pos, cantidad, unidades, firstPosNums: this._smPosNums(pos[0].id) };
+        });
+    }
+
+    stSortRows(rows) {
+        const { col, dir } = this.stSort || {};
+        const mult = dir === 'desc' ? -1 : 1;
+
+        const cmpStr = (a, b) => String(a || '').localeCompare(String(b || ''), 'es', { numeric: true });
+        const cmpDefault = (a, b) => {
+            if (a.isAgotado !== b.isAgotado) return a.isAgotado ? 1 : -1;
+            const va = a.venc || '9999-99-99';
+            const vb = b.venc || '9999-99-99';
+            if (va !== vb) return va < vb ? -1 : 1;
+            const pc = cmpStr(a.productoLabel, b.productoLabel);
+            if (pc !== 0) return pc;
+            return cmpStr(a.lote, b.lote);
+        };
+
+        return [...rows].sort((a, b) => {
+            if (!col || !dir) return cmpDefault(a, b);
+            let res = 0;
+            if (col === 'producto') res = cmpStr(a.productoLabel, b.productoLabel) * mult;
+            else if (col === 'presentacion') res = cmpStr(a.presLabel, b.presLabel) * mult;
+            else if (col === 'lote') res = cmpStr(a.loteLabel, b.loteLabel) * mult;
+            else if (col === 'estado') res = (a.estadoRank - b.estadoRank) * mult;
+            else if (col === 'um') res = cmpStr(a.unidad, b.unidad) * mult;
+            else if (col === 'cantidad') res = (a.cantidad - b.cantidad) * mult;
+            else if (col === 'venc') {
+                if (!a.venc && !b.venc) res = 0;
+                else if (!a.venc) return 1;
+                else if (!b.venc) return -1;
+                else res = (a.venc < b.venc ? -1 : a.venc > b.venc ? 1 : 0) * mult;
+            } else if (col === 'meses') {
+                if (a.meses === null && b.meses === null) res = 0;
+                else if (a.meses === null) return 1;
+                else if (b.meses === null) return -1;
+                else res = (a.meses - b.meses) * mult;
+            } else if (col === 'unidades') {
+                if (a.unidades === null && b.unidades === null) res = 0;
+                else if (a.unidades === null) return 1;
+                else if (b.unidades === null) return -1;
+                else res = (a.unidades - b.unidades) * mult;
+            } else if (col === 'ubicacion') {
+                if (!a.firstPosNums && !b.firstPosNums) res = 0;
+                else if (!a.firstPosNums) return 1;
+                else if (!b.firstPosNums) return -1;
+                else res = this._smComparePos(a.firstPosNums, b.firstPosNums) * mult;
+            }
+            return res !== 0 ? res : cmpDefault(a, b);
+        });
+    }
+
+    stockTableRows() {
+        this.stEnsureState();
+        const showAgotados = !!document.getElementById('st-show-agotados')?.checked;
+        const { activeRows, agotadoRows } = this.stBuildBaseData();
+        const pool = showAgotados ? [...activeRows, ...agotadoRows] : activeRows;
+        return this.stSortRows(this.stNarrowRacks(this.stFilterPool(pool)));
+    }
+
+    stSyncCats(pool) {
+        const catSel = document.getElementById('st-cat');
+        const mCatSel = document.getElementById('st-m-cat');
+        const curCat = catSel?.value || 'all';
+        const cats = [...new Set(pool.map(r => r.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+        const html = '<option value="all">Todas las categorías</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        const nextVal = cats.includes(curCat) ? curCat : 'all';
+        if (catSel) {
+            if (catSel.dataset.stCatsSig !== cats.join('|')) {
+                catSel.innerHTML = html;
+                catSel.dataset.stCatsSig = cats.join('|');
+            }
+            catSel.value = nextVal;
+        }
+        if (mCatSel) {
+            if (mCatSel.dataset.stCatsSig !== cats.join('|')) {
+                mCatSel.innerHTML = html;
+                mCatSel.dataset.stCatsSig = cats.join('|');
+            }
+            mCatSel.value = nextVal;
+        }
+    }
+
+    stOnSearch() {
+        this.renderStockTable();
+    }
+
+    stOnMobileCat() {
+        const mCat = document.getElementById('st-m-cat');
+        const cat = document.getElementById('st-cat');
+        if (cat && mCat) cat.value = mCat.value;
+        this.renderStockTable();
+    }
+
+    stOnMobileSort() {
+        const sel = document.getElementById('st-m-sort');
+        if (!sel) return;
+        const col = sel.value;
+        if (!col) this.stSort = { col: '', dir: '' };
+        else this.stSort = { col, dir: this.stSort.dir || 'asc' };
+        this.renderStockTable();
+    }
+
+    stToggleMobileSortDir() {
+        if (!this.stSort.col) {
+            const sel = document.getElementById('st-m-sort');
+            if (sel && sel.value) this.stSort = { col: sel.value, dir: 'asc' };
+            else return;
+        } else {
+            this.stSort.dir = this.stSort.dir === 'asc' ? 'desc' : 'asc';
+        }
+        this.renderStockTable();
+    }
+
+    stToggleMobileFilters(force) {
+        const panel = document.getElementById('st-mobile-filters');
+        if (!panel) return;
+        const willShow = typeof force === 'boolean' ? force : panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !willShow);
+        if (!willShow && this._stPopoverCol) this.stClosePopover();
+    }
+
+    stCycleSort(col) {
+        this.stEnsureState();
+        if (this.stSort.col !== col) this.stSort = { col, dir: 'asc' };
+        else if (this.stSort.dir === 'asc') this.stSort = { col, dir: 'desc' };
+        else this.stSort = { col: '', dir: '' };
+        this.renderStockTable();
+    }
+
+    stClearSingleFilter(key) {
+        this.stEnsureState();
+        if (key === 'search') {
+            const el = document.getElementById('st-search');
+            if (el) el.value = '';
+        } else if (key === 'cat') {
+            const el = document.getElementById('st-cat');
+            if (el) el.value = 'all';
+            const mel = document.getElementById('st-m-cat');
+            if (mel) mel.value = 'all';
+        } else if (key === 'pill') {
+            this.stEstadoPill = 'all';
+        } else if (key in this.stColFilters) {
+            this.stColFilters[key] = null;
+        }
+        this.renderStockTable();
+    }
+
+    stClearFilters() {
+        this.stEnsureState();
+        const s = document.getElementById('st-search');
+        if (s) s.value = '';
+        const c = document.getElementById('st-cat');
+        if (c) c.value = 'all';
+        const mc = document.getElementById('st-m-cat');
+        if (mc) mc.value = 'all';
+        this.stEstadoPill = 'all';
+        Object.keys(this.stColFilters).forEach(k => { this.stColFilters[k] = null; });
+        this.stClosePopover();
+        this.renderStockTable();
+    }
+
+    stBuildPopoverOptions(col, pool) {
+        const subset = this.stFilterPool(pool, {
+            ignoreCol: col,
+            ignorePill: col === 'estado'
+        });
+        const counts = new Map();
+        subset.forEach(row => {
+            this.stRowColValues(row, col).forEach(v => {
+                counts.set(v, (counts.get(v) || 0) + 1);
+            });
+        });
+        const selected = this.stColFilters[col];
+        if (selected) {
+            selected.forEach(v => {
+                if (!counts.has(v)) counts.set(v, 0);
+            });
+        }
+        const entries = Array.from(counts.entries()).map(([value, count]) => ({ value, count }));
+        if (col === 'estado') {
+            const ord = { 'VENCIDO': 0, 'POR VENCER': 1, 'VIGENTE': 2, 'SIN FECHA': 3, 'AGOTADO': 4 };
+            entries.sort((a, b) => (ord[a.value] ?? 9) - (ord[b.value] ?? 9));
+        } else {
+            entries.sort((a, b) => {
+                if (a.value === '(Sin ubicación)') return 1;
+                if (b.value === '(Sin ubicación)') return -1;
+                return a.value.localeCompare(b.value, 'es', { numeric: true });
+            });
+        }
+        return entries;
+    }
+
+    stOpenPopover(col, anchorEl) {
+        this.stEnsureState();
+        const pop = document.getElementById('st-popover');
+        if (!pop) return;
+        if (this._stPopoverCol === col && !pop.classList.contains('hidden')) {
+            this.stClosePopover();
+            return;
+        }
+        this._stPopoverCol = col;
+        this._stPopoverAnchor = anchorEl;
+        const titleEl = document.getElementById('st-pop-title');
+        if (titleEl) titleEl.innerText = `Filtrar: ${this.stColTitle(col)}`;
+        const searchEl = document.getElementById('st-pop-search');
+        if (searchEl) searchEl.value = '';
+        pop.classList.remove('hidden');
+        this.stRenderPopoverList();
+        this.stPositionPopover();
+        if (searchEl && window.innerWidth >= 640) searchEl.focus();
+    }
+
+    stClosePopover() {
+        const pop = document.getElementById('st-popover');
+        if (pop) pop.classList.add('hidden');
+        this._stPopoverCol = null;
+        this._stPopoverAnchor = null;
+    }
+
+    stPositionPopover() {
+        const pop = document.getElementById('st-popover');
+        const anchor = this._stPopoverAnchor;
+        if (!pop || pop.classList.contains('hidden')) return;
+
+        if (window.innerWidth < 640) {
+            pop.style.left = '12px';
+            pop.style.right = '12px';
+            pop.style.width = 'auto';
+            pop.style.top = 'auto';
+            pop.style.bottom = '16px';
+            pop.style.maxHeight = `${Math.floor(window.innerHeight * 0.72)}px`;
+            return;
+        }
+
+        pop.style.right = 'auto';
+        pop.style.bottom = 'auto';
+        pop.style.width = '288px';
+        if (!anchor) return;
+
+        const rect = anchor.getBoundingClientRect();
+        const popW = 288;
+        let left = rect.right - popW;
+        if (left < 8) left = rect.left;
+        if (left + popW > window.innerWidth - 8) left = window.innerWidth - popW - 8;
+        if (left < 8) left = 8;
+
+        const spaceBelow = window.innerHeight - rect.bottom - 12;
+        const spaceAbove = rect.top - 12;
+        const estH = Math.min(390, pop.offsetHeight || 360);
+
+        let top;
+        let maxH;
+        if (spaceBelow >= 240 || spaceBelow >= spaceAbove) {
+            top = rect.bottom + 4;
+            maxH = Math.max(200, Math.min(420, spaceBelow));
+        } else {
+            maxH = Math.max(200, Math.min(420, spaceAbove));
+            top = Math.max(8, rect.top - Math.min(estH, maxH) - 4);
+        }
+
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+        pop.style.maxHeight = `${Math.round(maxH)}px`;
+    }
+
+    stRenderPopoverList(poolArg) {
+        const col = this._stPopoverCol;
+        const listEl = document.getElementById('st-pop-list');
+        if (!col || !listEl) return;
+        const prevScroll = listEl.scrollTop;
+
+        let pool = poolArg;
+        if (!pool) {
+            const showAgotados = !!document.getElementById('st-show-agotados')?.checked;
+            const { activeRows, agotadoRows } = this.stBuildBaseData();
+            pool = showAgotados ? [...activeRows, ...agotadoRows] : activeRows;
+        }
+
+        const allOpts = this.stBuildPopoverOptions(col, pool);
+        const pq = this.normText(document.getElementById('st-pop-search')?.value || '');
+        const visOpts = pq ? allOpts.filter(o => this.normText(o.value).includes(pq)) : allOpts;
+        this._stPopoverOpts = visOpts;
+        this._stPopoverAllOpts = allOpts;
+
+        const selected = this.stColFilters[col];
+        const countEl = document.getElementById('st-pop-count');
+        if (countEl) {
+            const selCount = selected ? allOpts.filter(o => selected.has(o.value)).length : allOpts.length;
+            countEl.innerText = `${selCount}/${allOpts.length}`;
+        }
+
+        const onlyBtn = document.getElementById('st-pop-only');
+        onlyBtn.classList.toggle('hidden', !pq || !visOpts.length);
+        onlyBtn.innerText = visOpts.length === 1 ? 'Ver solo este resultado' : `Ver solo estos ${visOpts.length} resultados`;
+        const clearBtn = document.getElementById('st-pop-clear');
+        if (clearBtn) clearBtn.classList.toggle('opacity-40', !selected);
+
+        if (!visOpts.length) {
+            listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-6">Sin opciones que coincidan</div>';
+            return;
+        }
+
+        listEl.innerHTML = visOpts.map((opt, idx) => {
+            const checked = !selected || selected.has(opt.value);
+            return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-xs">
+                <input type="checkbox" data-st-opt-idx="${idx}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500 shrink-0">
+                <span class="flex-1 min-w-0 truncate text-slate-800 dark:text-slate-100 ${opt.count === 0 ? 'opacity-50' : ''}">${esc(opt.value)}</span>
+                <button type="button" data-st-only="${idx}" class="shrink-0 px-1.5 py-0.5 rounded text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-500/20" aria-label="Ver solo ${esc(opt.value)}">solo</button>
+                <span class="font-mono text-[11px] text-slate-400 shrink-0">${opt.count}</span>
+            </label>`;
+        }).join('');
+
+        listEl.scrollTop = prevScroll;
+    }
+
+    stTogglePopoverOption(col, value, checked) {
+        const allOpts = this._stPopoverAllOpts || [];
+        let cur = this.stColFilters[col];
+        if (!cur) {
+            cur = new Set(allOpts.map(o => o.value));
+        } else {
+            cur = new Set(cur);
+        }
+        if (checked) cur.add(value);
+        else cur.delete(value);
+
+        const allIncluded = allOpts.length > 0 && allOpts.every(o => cur.has(o.value));
+        this.stColFilters[col] = allIncluded ? null : cur;
+        this.renderStockTable();
+    }
+
+    stPopoverSelectVisible(selectAll) {
+        const col = this._stPopoverCol;
+        if (!col) return;
+        const pq = this.normText(document.getElementById('st-pop-search')?.value || '');
+        const visOpts = this._stPopoverOpts || [];
+        const allOpts = this._stPopoverAllOpts || [];
+
+        if (!pq && selectAll) {
+            this.stColFilters[col] = null;
+        } else if (!pq && !selectAll) {
+            this.stColFilters[col] = new Set();
+        } else {
+            let cur = this.stColFilters[col] ? new Set(this.stColFilters[col]) : new Set(allOpts.map(o => o.value));
+            visOpts.forEach(o => {
+                if (selectAll) cur.add(o.value);
+                else cur.delete(o.value);
+            });
+            const allIncluded = allOpts.length > 0 && allOpts.every(o => cur.has(o.value));
+            this.stColFilters[col] = allIncluded ? null : cur;
+        }
+        this.renderStockTable();
+    }
+
+    stSwitchToSummary() {
+        const est = this.stEstadoPill && this.stEstadoPill !== 'all' ? this.stEstadoPill : 'all';
+        this.closeStockTable();
+        if (typeof this.openSummary === 'function') this.openSummary(est);
+    }
+
+    openStockTable(estado = 'all') {
+        this.stEnsureState();
+        this.closeToolsMenu();
+        this.stClosePopover();
+        this.stEstadoPill = ['vencido', 'por_vencer', 'vigente', 'sin_fecha'].includes(estado) ? estado : 'all';
+        const searchEl = document.getElementById('st-search');
+        if (searchEl) searchEl.value = '';
+        const catEl = document.getElementById('st-cat');
+        if (catEl) catEl.value = 'all';
+        const mCatEl = document.getElementById('st-m-cat');
+        if (mCatEl) mCatEl.value = 'all';
+        const agEl = document.getElementById('st-show-agotados');
+        if (agEl) agEl.checked = false;
+        Object.keys(this.stColFilters).forEach(k => { this.stColFilters[k] = null; });
+        this.stSort = { col: '', dir: '' };
+        this.stToggleMobileFilters(false);
+
+        this.renderStockTable();
+        openModalById('stocktable-modal');
+
+        this.stRefreshAgotados();
+    }
+
+    /** Relee los lotes agotados y redibuja la tabla si sigue abierta */
+    async stRefreshAgotados() {
+        await this.loadAgotados();
+        if (!document.getElementById('stocktable-modal').classList.contains('hidden')) this.renderStockTable();
+    }
+
+    closeStockTable() {
+        this.stClosePopover();
+        closeModalById('stocktable-modal');
+    }
+
+    renderStockTable() {
+        this.stEnsureState();
+        const showAgotados = !!document.getElementById('st-show-agotados')?.checked;
+        const { activeRows, agotadoRows } = this.stBuildBaseData();
+
+        const agCountEl = document.getElementById('st-agotados-count');
+        if (agCountEl) agCountEl.innerText = agotadoRows.length;
+
+        const pool = showAgotados ? [...activeRows, ...agotadoRows] : activeRows;
+        this.stSyncCats(pool);
+
+        const q = this.normText(document.getElementById('st-search')?.value || '');
+        const cat = document.getElementById('st-cat')?.value || 'all';
+
+        const pillPool = this.stFilterPool(pool, { q, cat, ignorePill: true, ignoreCol: null });
+        const counts = { all: pillPool.length, vigente: 0, por_vencer: 0, vencido: 0, sin_fecha: 0 };
+        pillPool.forEach(r => { if (r.estadoKey in counts) counts[r.estadoKey]++; });
+        Object.keys(counts).forEach(k => {
+            const el = document.getElementById(`st-c-${k}`);
+            if (el) el.innerText = counts[k];
+        });
+
+        const pillStyles = {
+            all: 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white',
+            vigente: 'bg-emerald-600 text-white border-emerald-600',
+            por_vencer: 'bg-amber-500 text-white border-amber-500',
+            vencido: 'bg-rose-600 text-white border-rose-600',
+            sin_fecha: 'bg-slate-600 text-white border-slate-600'
+        };
+        document.querySelectorAll('#st-pills [data-st-pill]').forEach(btn => {
+            const k = btn.dataset.stPill;
+            const active = this.stEstadoPill === k;
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.className = `st-pill shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition whitespace-nowrap ${active ? pillStyles[k] : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}`;
+        });
+
+        document.querySelectorAll('#st-thead [data-st-sort]').forEach(btn => {
+            const c = btn.dataset.stSort;
+            const ico = btn.querySelector('.st-sort-ico');
+            const isSorted = this.stSort.col === c && !!this.stSort.dir;
+            btn.classList.toggle('is-sorted', isSorted);
+            if (ico) {
+                ico.className = `fa-solid st-sort-ico ${!isSorted ? 'fa-sort' : this.stSort.dir === 'asc' ? 'fa-sort-up' : 'fa-sort-down'}`;
+            }
+        });
+
+        let activeColCount = 0;
+        document.querySelectorAll('#st-thead [data-st-filter]').forEach(btn => {
+            const c = btn.dataset.stFilter;
+            const active = !!this.stColFilters[c];
+            if (active) activeColCount++;
+            btn.classList.toggle('is-active', active);
+        });
+
+        const mSort = document.getElementById('st-m-sort');
+        if (mSort) mSort.value = this.stSort.col || '';
+        const mDir = document.getElementById('st-m-dir');
+        if (mDir) {
+            mDir.innerHTML = this.stSort.dir === 'desc'
+                ? '<i class="fa-solid fa-arrow-down-wide-short"></i>'
+                : '<i class="fa-solid fa-arrow-up-short-wide"></i>';
+        }
+        const mBadge = document.getElementById('st-mobile-filter-badge');
+        const mTotalActive = activeColCount + (cat !== 'all' ? 1 : 0);
+        if (mBadge) {
+            mBadge.innerText = mTotalActive;
+            mBadge.classList.toggle('hidden', mTotalActive === 0);
+        }
+        const mColBtns = document.getElementById('st-m-col-btns');
+        if (mColBtns) {
+            mColBtns.innerHTML = ['producto', 'presentacion', 'lote', 'estado', 'um', 'rack'].map(col => {
+                const set = this.stColFilters[col];
+                const summary = set ? `${set.size} selec.` : 'Todos';
+                const active = !!set;
+                return `<button type="button" data-st-mfilter="${col}" class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border text-left text-xs min-h-[38px] ${active ? 'bg-blue-50 border-blue-400 text-blue-800 dark:bg-blue-500/15 dark:border-blue-500 dark:text-blue-200' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'}">
+                    <span class="font-semibold truncate">${esc(this.stColTitle(col))}</span>
+                    <span class="text-[11px] shrink-0 ${active ? 'font-bold' : 'text-slate-400'}">${esc(summary)}</span>
+                </button>`;
+            }).join('');
+        }
+
+        const chips = [];
+        if (q) chips.push({ key: 'search', text: `Buscar: "${document.getElementById('st-search')?.value.trim()}"` });
+        if (cat !== 'all') chips.push({ key: 'cat', text: `Categoría: ${cat}` });
+        if (this.stEstadoPill !== 'all') chips.push({ key: 'pill', text: `Estado: ${this.stEstadoMeta(this.stEstadoPill).label}` });
+        ['producto', 'presentacion', 'lote', 'estado', 'um', 'rack'].forEach(col => {
+            const set = this.stColFilters[col];
+            if (!set) return;
+            const arr = Array.from(set);
+            const label = arr.length === 0 ? 'Ninguno' : arr.length <= 2 ? arr.join(', ') : `${arr.length} sel.`;
+            chips.push({ key: col, text: `${this.stColTitle(col)}: ${label}` });
+        });
+        const chipsEl = document.getElementById('st-chips');
+        const clearBtn = document.getElementById('st-clear-btn');
+        if (clearBtn) clearBtn.classList.toggle('hidden', chips.length === 0);
+        if (chipsEl) {
+            if (chips.length) {
+                chipsEl.classList.remove('hidden');
+                chipsEl.innerHTML = chips.map(ch => `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-200 dark:border-blue-500/40 text-[11px] font-medium max-w-full">
+                    <span class="truncate max-w-[200px]">${esc(ch.text)}</span>
+                    <button type="button" data-st-chip-clear="${ch.key}" class="hover:text-rose-600 dark:hover:text-rose-400 shrink-0" aria-label="Quitar filtro ${esc(ch.text)}"><i class="fa-solid fa-xmark"></i></button>
+                </span>`).join('');
+            } else {
+                chipsEl.classList.add('hidden');
+                chipsEl.innerHTML = '';
+            }
+        }
+
+        const rows = this.stSortRows(this.stNarrowRacks(this.stFilterPool(pool)));
+
+        const scrollEl = document.getElementById('st-scroll');
+        const prevTop = scrollEl ? scrollEl.scrollTop : 0;
+        const prevLeft = scrollEl ? scrollEl.scrollLeft : 0;
+
+        this._stRowKeys = [];
+
+        const renderRowPositions = (r) => {
+            if (r.isAgotado || !r.pos.length) return '<span class="text-slate-400">—</span>';
+            const matchIds = q ? new Set(r.pos.filter(ps => this.normText(ps.id).includes(q)).map(ps => ps.id)) : new Set();
+            const ordered = matchIds.size > 0
+                ? [...r.pos.filter(ps => matchIds.has(ps.id)), ...r.pos.filter(ps => !matchIds.has(ps.id))]
+                : r.pos;
+            const isOpen = this.stPosOpen.has(r.key);
+            const vis = isOpen ? ordered : ordered.slice(0, 2);
+            const hidden = ordered.length - vis.length;
+            let btn = '';
+            if (ordered.length > 2) {
+                const idx = this._stRowKeys.push(r.key) - 1;
+                btn = `<button type="button" data-st-exp="${idx}" class="inline-flex items-center min-h-[36px] sm:min-h-[24px] px-2 py-0.5 rounded-lg border border-blue-200 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-[11px] font-semibold whitespace-nowrap">${isOpen ? 'Menos' : `+${hidden}`}</button>`;
+            }
+            return `<div class="flex flex-wrap items-center gap-1">${vis.map(ps => this._smPosChipHtml(ps, matchIds.has(ps.id), true)).join('')}${btn}</div>`;
+        };
+
+        const tbody = document.getElementById('st-tbody');
+        const cards = document.getElementById('st-cards');
+
+        if (!rows.length) {
+            const emptyMsg = pool.length ? 'Ningún registro coincide con los filtros actuales.' : 'El almacén no tiene stock disponible.';
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                    <i class="fa-solid fa-table-list text-2xl mb-2 block text-slate-300 dark:text-slate-600"></i>
+                    <div>${emptyMsg}</div>
+                    ${chips.length ? '<button type="button" onclick="app.stClearFilters()" class="mt-3 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Limpiar filtros</button>' : ''}
+                </td></tr>`;
+            }
+            if (cards) {
+                cards.innerHTML = `<div class="py-12 px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                    <i class="fa-solid fa-table-list text-2xl mb-2 block text-slate-300 dark:text-slate-600"></i>
+                    <div>${emptyMsg}</div>
+                    ${chips.length ? '<button type="button" onclick="app.stClearFilters()" class="mt-3 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Limpiar filtros</button>' : ''}
+                </div>`;
+            }
+        } else {
+            if (tbody) {
+                tbody.innerHTML = rows.map(r => {
+                    const rowOpacity = r.isAgotado ? 'opacity-70' : '';
+                    const mesesCls = r.meses !== null && r.meses < 0
+                        ? 'text-rose-600 dark:text-rose-400 font-bold'
+                        : (r.meses !== null && r.meses <= 3 ? 'text-amber-700 dark:text-amber-400 font-semibold' : 'text-slate-700 dark:text-slate-300');
+                    return `<tr class="${rowOpacity}">
+                        <td class="min-w-[220px] max-w-[320px]">
+                            <div class="font-semibold text-slate-900 dark:text-slate-100 leading-snug break-words">${esc(r.productoLabel)}</div>
+                            <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${esc(r.sku)}</div>
+                        </td>
+                        <td class="text-slate-700 dark:text-slate-300 whitespace-nowrap">${esc(r.presLabel)}</td>
+                        <td class="font-mono font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">${r.lote ? esc(r.lote) : '<span class="text-slate-400 font-normal italic">Sin lote</span>'}</td>
+                        <td class="font-mono text-slate-700 dark:text-slate-300 whitespace-nowrap">${esc(r.vencText)}</td>
+                        <td class="font-mono text-right whitespace-nowrap ${mesesCls}">${esc(r.mesesText)}</td>
+                        <td class="font-mono text-right whitespace-nowrap text-slate-800 dark:text-slate-200">${r.unidades !== null ? this.fmtQty(r.unidades) : '<span class="text-slate-400">—</span>'}</td>
+                        <td class="st-estado-cell text-center font-bold text-[11px] whitespace-nowrap tracking-wide ${r.estadoCls}">${esc(r.estadoLabel)}</td>
+                        <td class="font-mono font-extrabold text-right whitespace-nowrap text-blue-600 dark:text-blue-400">${this.fmtQty(r.cantidad)}</td>
+                        <td class="font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">${esc(r.unidad)}</td>
+                        <td class="min-w-[190px]">${renderRowPositions(r)}</td>
+                    </tr>`;
+                }).join('');
+            }
+            if (cards) {
+                cards.innerHTML = rows.map(r => {
+                    const border = `st-acc st-acc-${r.estadoKey}`;
+                    const mesesCls = r.meses !== null && r.meses < 0
+                        ? 'text-rose-600 dark:text-rose-400 font-bold'
+                        : 'text-slate-700 dark:text-slate-200 font-mono';
+                    return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 ${border} p-3 space-y-2 ${r.isAgotado ? 'opacity-75' : ''}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold text-sm text-slate-900 dark:text-white leading-snug break-words">${esc(r.productoLabel)}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">${esc(r.sku)}</div>
+                            </div>
+                            <span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wide ${r.estadoCls}">${esc(r.estadoLabel)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                            <div><span class="text-slate-400">Lote:</span> <b class="font-mono text-slate-800 dark:text-slate-100">${r.lote ? esc(r.lote) : 'Sin lote'}</b></div>
+                            <div class="text-right font-mono font-extrabold text-blue-600 dark:text-blue-400">${this.fmtQty(r.cantidad)} <span class="text-[11px] font-semibold text-slate-500">${esc(r.unidad)}</span></div>
+                            <div class="text-slate-600 dark:text-slate-300 truncate"><span class="text-slate-400">Pres.:</span> ${esc(r.presLabel)}</div>
+                            <div class="text-right text-slate-600 dark:text-slate-300"><span class="text-slate-400">Env.:</span> <b class="font-mono">${r.unidades !== null ? this.fmtQty(r.unidades) : '—'}</b></div>
+                            <div class="text-slate-600 dark:text-slate-300"><span class="text-slate-400">Vence:</span> <b class="font-mono">${esc(r.vencText)}</b></div>
+                            <div class="text-right"><span class="text-slate-400">Meses:</span> <span class="${mesesCls}">${esc(r.mesesText)}</span></div>
+                        </div>
+                        ${r.pos.length ? `<div class="pt-1.5 border-t border-slate-100 dark:border-slate-800">${renderRowPositions(r)}</div>` : ''}
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        const prodsSet = new Set();
+        let totalEnv = 0;
+        let hasEnv = false;
+        const byUnit = {};
+        rows.forEach(r => {
+            prodsSet.add(r.sku);
+            if (r.unidades !== null) {
+                totalEnv += r.unidades;
+                hasEnv = true;
+            }
+            if (!r.isAgotado) {
+                byUnit[r.unidad] = this.round3((byUnit[r.unidad] || 0) + r.cantidad);
+            }
+        });
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setTxt('st-f-rows', rows.length);
+        setTxt('st-f-prods', prodsSet.size);
+        setTxt('st-f-envases', hasEnv ? this.fmtQty(this.round3(totalEnv)) : '—');
+        const qtyStr = Object.keys(byUnit).length ? this.fmtByUnit(byUnit) : '0';
+        setTxt('st-f-qty', qtyStr);
+
+        if (scrollEl) {
+            scrollEl.scrollTop = prevTop;
+            scrollEl.scrollLeft = prevLeft;
+        }
+
+        if (this._stPopoverCol) {
+            this.stRenderPopoverList(pool);
+            this.stPositionPopover();
+        }
+    }
+
+    exportStockTable() {
+        if (!this.can('export')) return this.deny();
+        const rows = this.stockTableRows();
+        const data = rows.map(r => ({
+            SKU: r.sku,
+            Producto: r.productoLabel,
+            Categoria: r.categoria || '',
+            Subcategoria: r.subcategoria || '',
+            Presentacion: r.presLabel,
+            Lote: r.lote || '(sin lote)',
+            Fecha_Vencimiento: r.venc ? this.fmtDate(r.venc) : '',
+            Meses_Para_Vencer: r.meses !== null ? r.meses : '',
+            Unidades_Disponibles: r.unidades !== null ? r.unidades : '',
+            Estado: r.estadoLabel,
+            Cantidad_Disponible: r.cantidad,
+            Unidad_Medida: r.unidad,
+            Ubicaciones: r.pos.map(ps => `${ps.id} (${this.fmtQty(ps.cantidad)})`).join(', ')
+        }));
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ SKU: '(sin registros)' }]);
+        ws['!cols'] = [
+            { wch: 14 }, { wch: 36 }, { wch: 18 }, { wch: 18 }, { wch: 20 },
+            { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 13 },
+            { wch: 18 }, { wch: 10 }, { wch: 38 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws, 'Stock_Disponible');
+        XLSX.writeFile(wb, `Stock_Disponible_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
     // =========================================================================
